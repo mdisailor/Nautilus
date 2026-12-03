@@ -1,4 +1,4 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.63 - by mdisailor engine - v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.64 - by mdisailor engine - v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
@@ -3374,6 +3374,152 @@ async function sendTelegramAlert(text) {
   }
 }
 
+// ===== BOT TELEGRAM DEL VENTO (v2.14.64) =====
+// Risponde a chi scrive il nome di una zona (o di un gruppo di zone) con vento, temperatura, pressione (con le variazioni) e la previsione a +3 e +6 ore.
+// Variabili in Vercel: WIND_TELEGRAM_TOKEN (il bot creato con @BotFather). Il chat di M e' ALERT_TELEGRAM_CHAT (gia' presente); gli altri entrano solo con /ok <id> di M
+// (elenco in Redis: windbot:allow). Il webhook e' protetto da un segreto derivato da CRON_SECRET (mai scritto nelle risposte). Il token non compare mai nei log.
+// Motivo del file unico: nessuna dipendenza nuova, stessa lettura Redis dei record orari (zh:<zona>:<mese>) che usano gia' le altre pagine.
+var WB_GROUPS = {
+  a:      { name: 'Zona A · Versilia - Livorno',            zones: ['viareggio', 'bocca_arno', 'livorno'] },
+  b:      { name: 'Zona B · Livorno - San Vincenzo',        zones: ['livorno', 'svincenzo', 'canale_piombino'] },
+  c:      { name: 'Zona C · Piombino - Punta Ala',          zones: ['canale_piombino', 'follonica', 'punta_ala'] },
+  d:      { name: 'Zona D · Maremma - Argentario',          zones: ['alberese', 'orbetello', 'capalbio'] },
+  elba:   { name: 'Elba',                                   zones: ['elba_nord', 'elba_sud'] },
+  capraia:{ name: 'Capraia',                                zones: ['capraia'] },
+  giglio: { name: 'Giglio',                                 zones: ['giglio'] },
+  nord:   { name: 'La Spezia · Corsica · Sardegna',         zones: ['la_spezia', 'barcaggio', 'bonifacio'] }
+};
+var WB_ALIASES = { 'zona a': 'a', 'zona b': 'b', 'zona c': 'c', 'zona d': 'd', 'a': 'a', 'b': 'b', 'c': 'c', 'd': 'd', 'elba': 'elba', 'capraia': 'capraia', 'giglio': 'giglio',
+  'spezia': 'nord', 'la spezia': 'nord', 'corsica': 'nord', 'sardegna': 'nord', 'nord': 'nord' };
+function wbCompass(deg) {
+  if (deg === null || deg === undefined || isNaN(deg)) return '';
+  var n = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+  return n[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+function wbSquare(kn) { // quadratino colorato dalla forza del vento
+  if (kn === null || kn === undefined) return '⬜';
+  if (kn < 7) return '🟦'; if (kn < 12) return '🟩'; if (kn < 18) return '🟨'; if (kn < 25) return '🟧'; if (kn < 34) return '🟥'; return '🟪';
+}
+function wbSpark(vals) { // minigrafico della pressione sulle ultime ore (i vuoti restano spazi)
+  var ok = vals.filter(function(v) { return v !== null && v !== undefined; });
+  if (ok.length < 2) return '';
+  var lo = Math.min.apply(null, ok), hi = Math.max.apply(null, ok), ch = '▁▂▃▄▅▆▇█', span = Math.max(hi - lo, 1);
+  return vals.map(function(v) { return (v === null || v === undefined) ? ' ' : ch[Math.min(7, Math.round((v - lo) / span * 7))]; }).join('');
+}
+function wbDelta(cur, old, dec) {
+  if (cur === null || old === null || cur === undefined || old === undefined) return null;
+  var d = Math.round((cur - old) * Math.pow(10, dec)) / Math.pow(10, dec);
+  return d;
+}
+function wbFmtDelta(d, unit, flatBelow) {
+  if (d === null) return '–';
+  var arrow = Math.abs(d) < flatBelow ? '→' : (d > 0 ? '↗' : '↘');
+  return arrow + ' ' + (d > 0 ? '+' : '') + String(d).replace('.', ',') + unit;
+}
+function wbEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+// ultimi n record orari della zona (dal piu' vecchio al piu' recente); i mesi attraversati si leggono con una HMGET ciascuno
+async function wbRecent(zone, n, restUrl, restToken) {
+  var now = new Date(), hours = [];
+  for (var i = n - 1; i >= 0; i--) hours.push(new Date(now.getTime() - i * 3600000));
+  var byKey = {};
+  hours.forEach(function(d) { var k = zhKey(zone, d); (byKey[k] = byKey[k] || []).push(zhField(d)); });
+  var got = {};
+  await Promise.all(Object.keys(byKey).map(async function(k) {
+    var raw = await kvCmd(['HMGET', k].concat(byKey[k]), restUrl, restToken);
+    byKey[k].forEach(function(f, idx) { var v = Array.isArray(raw) ? raw[idx] : null, arr = null; try { arr = (v === null || v === undefined) ? null : (typeof v === 'string' ? JSON.parse(v) : v); } catch (e) {} got[k + '|' + f] = Array.isArray(arr) ? zhDecode(arr) : null; });
+  }));
+  return hours.map(function(d) { return got[zhKey(zone, d) + '|' + zhField(d)] || null; });
+}
+function wbForecast(item, h) { // previsione a +h ore dal testo salvato ("H+3: 17 kn da SO"); null se non c'e'
+  if (!item) return null;
+  var kn = item['forecast_h' + h], txt = String(item.prediction_text || '');
+  var m = txt.match(new RegExp('H\\+?' + h + '[^0-9(]*(?:[0-9]+(?:[.,][0-9]+)?\\s*[-\\u2013]\\s*)?([0-9]+(?:[.,][0-9]+)?)\\s*kn[^\\n]*?da\\s+([NSEO]{1,3})', 'i'));
+  var dir = m ? m[2].toUpperCase() : '';
+  if ((kn === null || kn === undefined) && m) kn = parseFloat(m[1].replace(',', '.'));
+  if (kn === null || kn === undefined || isNaN(kn)) return null;
+  return { kn: Math.round(kn), dir: dir };
+}
+async function wbZoneBlock(zoneKey, restUrl, restToken) {
+  var z = ZONES[zoneKey]; if (!z) return null;
+  var rr = await Promise.all([wbRecent(zoneKey, 13, restUrl, restToken), kvGet('predict_history:' + zoneKey, restUrl, restToken)]);
+  var recs = rr[0], ph = Array.isArray(rr[1]) ? rr[1].slice().sort(function(a, b) { return new Date(b.generated_at) - new Date(a.generated_at); })[0] : null;
+  var last = null, lastIdx = -1;
+  for (var i = recs.length - 1; i >= 0; i--) { if (recs[i] && (recs[i].wind_obs !== null || recs[i].wind_om !== null)) { last = recs[i]; lastIdx = i; break; } }
+  if (!last) return '<b>' + wbEsc(z.name) + '</b>\nnessun dato recente';
+  var ageH = recs.length - 1 - lastIdx;
+  var obs = last.wind_obs !== null, wind = obs ? last.wind_obs : last.wind_om, dir = obs ? last.dir_obs : last.dir_om, gust = obs ? last.gust_obs : last.gust_om;
+  var temp = last.t_real !== null ? last.t_real : last.t_om;
+  var pr = function(r) { return r ? (r.p_obs !== null ? r.p_obs : r.p_om) : null; };
+  var pNow = pr(last), p1 = (lastIdx >= 1) ? pr(recs[lastIdx - 1]) : null, p3 = (lastIdx >= 3) ? pr(recs[lastIdx - 3]) : null;
+  var w1 = (lastIdx >= 1 && recs[lastIdx - 1]) ? (recs[lastIdx - 1].wind_obs !== null ? recs[lastIdx - 1].wind_obs : recs[lastIdx - 1].wind_om) : null;
+  var w3 = (lastIdx >= 3 && recs[lastIdx - 3]) ? (recs[lastIdx - 3].wind_obs !== null ? recs[lastIdx - 3].wind_obs : recs[lastIdx - 3].wind_om) : null;
+  var t1 = (lastIdx >= 1 && recs[lastIdx - 1]) ? (recs[lastIdx - 1].t_real !== null ? recs[lastIdx - 1].t_real : recs[lastIdx - 1].t_om) : null;
+  var t3 = (lastIdx >= 3 && recs[lastIdx - 3]) ? (recs[lastIdx - 3].t_real !== null ? recs[lastIdx - 3].t_real : recs[lastIdx - 3].t_om) : null;
+  var f = function(v, d) { return (v === null || v === undefined) ? '–' : String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).replace('.', ','); };
+  var L = [];
+  L.push('<b>' + wbEsc(z.name) + '</b>' + (ageH > 1 ? '  <i>(dato di ' + ageH + ' ore fa)</i>' : ''));
+  L.push(wbSquare(wind) + ' <b>Vento ' + f(wind, 0) + ' kn</b>' + (dir !== null && dir !== undefined ? ' da ' + wbCompass(dir) : '') + (gust ? ' · raffiche ' + f(gust, 0) : ''));
+  L.push('      nell’ultima ora ' + wbFmtDelta(wbDelta(wind, w1, 0), ' kn', 1) + ' · nelle 3 ore ' + wbFmtDelta(wbDelta(wind, w3, 0), ' kn', 2));
+  L.push('🌡 <b>Temperatura ' + f(temp, 1) + ' °C</b>');
+  L.push('      nell’ultima ora ' + wbFmtDelta(wbDelta(temp, t1, 1), ' °', 0.3) + ' · nelle 3 ore ' + wbFmtDelta(wbDelta(temp, t3, 1), ' °', 0.5));
+  L.push('🧭 <b>Pressione ' + f(pNow, 0) + ' hPa</b>');
+  L.push('      nell’ultima ora ' + wbFmtDelta(wbDelta(pNow, p1, 1), ' hPa', 0.3) + ' · nelle 3 ore ' + wbFmtDelta(wbDelta(pNow, p3, 1), ' hPa', 1));
+  var sp = wbSpark(recs.map(pr)); if (sp) L.push('      12 ore: <code>' + sp + '</code>');
+  var f3 = wbForecast(ph, 3), f6 = wbForecast(ph, 6);
+  if (f3 || f6) {
+    var one = function(x) { return x ? wbSquare(x.kn) + ' ' + x.kn + ' kn' + (x.dir ? ' da ' + x.dir : '') : '–'; };
+    L.push('🔮 <b>Previsione</b>  tra 3 ore ' + one(f3) + ' · tra 6 ore ' + one(f6));
+  }
+  return L.join('\n');
+}
+async function wbSendMessage(chatId, html) {
+  var token = process.env.WIND_TELEGRAM_TOKEN || '';
+  if (!token || !chatId) return false;
+  try {
+    var ctl = new AbortController(), tm = setTimeout(function() { ctl.abort(); }, 6000);
+    var r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text: html.slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true }), signal: ctl.signal });
+    clearTimeout(tm); return r.ok;
+  } catch (e) { return false; }
+}
+function wbWebhookSecret() { // segreto del webhook derivato da CRON_SECRET: niente variabile in piu', mai scritto in chiaro
+  var cs = process.env.CRON_SECRET || ''; if (!cs) return '';
+  return require('crypto').createHmac('sha256', cs).update('windbot').digest('hex').slice(0, 48);
+}
+function wbHelp() {
+  return '<b>Nautilus · vento</b>\nScrivimi una zona e ti rispondo con vento, temperatura, pressione e previsione.\n\n' +
+    Object.keys(WB_GROUPS).map(function(k) { return '• <b>' + wbEsc(k.length === 1 ? 'zona ' + k : k) + '</b> – ' + wbEsc(WB_GROUPS[k].name); }).join('\n') +
+    '\n\nPuoi anche scrivere il nome di una zona sola (per esempio <i>livorno</i>, <i>giglio</i>).';
+}
+// gestisce un messaggio; chatId/nome vengono da Telegram. Ritorna sempre senza errori (il webhook risponde comunque 200)
+async function wbHandleUpdate(upd, restUrl, restToken) {
+  var msg = upd && (upd.message || upd.edited_message); if (!msg || !msg.chat || typeof msg.text !== 'string') return;
+  var chatId = String(msg.chat.id), text = msg.text.trim().toLowerCase().replace(/^\//, '').replace(/@\w+$/, '').replace(/\s+/g, ' ');
+  var owner = String(process.env.ALERT_TELEGRAM_CHAT || '');
+  var allow = await kvGet('windbot:allow', restUrl, restToken); allow = Array.isArray(allow) ? allow.map(String) : [];
+  var isOwner = !!owner && chatId === owner, isAllowed = isOwner || allow.indexOf(chatId) >= 0;
+  var who = ((msg.from && (msg.from.first_name || '')) + ' ' + ((msg.from && msg.from.username) ? '@' + msg.from.username : '')).trim();
+  if (isOwner && /^ok \d+$/.test(text)) { var nid = text.split(' ')[1]; if (allow.indexOf(nid) < 0) allow.push(nid); await kvSet('windbot:allow', allow, 86400 * 3650, restUrl, restToken); await wbSendMessage(chatId, 'Abilitato ' + nid); await wbSendMessage(nid, 'Sei abilitato.\n\n' + wbHelp()); return; }
+  if (isOwner && /^revoca \d+$/.test(text)) { var rid = text.split(' ')[1]; allow = allow.filter(function(x) { return x !== rid; }); await kvSet('windbot:allow', allow, 86400 * 3650, restUrl, restToken); await wbSendMessage(chatId, 'Revocato ' + rid); return; }
+  if (isOwner && text === 'abilitati') { await wbSendMessage(chatId, allow.length ? 'Abilitati: ' + allow.join(', ') : 'Nessun altro abilitato'); return; }
+  if (!isAllowed) { // sconosciuto: una sola richiesta a M, nessuna risposta con dati
+    if (owner) await wbSendMessage(owner, 'Richiesta di accesso al bot vento da ' + wbEsc(who || 'sconosciuto') + '\nPer abilitare scrivi: <code>ok ' + chatId + '</code>');
+    await wbSendMessage(chatId, 'Richiesta inviata. Appena sei abilitato ti rispondo.');
+    return;
+  }
+  if (text === 'start' || text === 'help' || text === 'zone' || text === 'aiuto') { await wbSendMessage(chatId, wbHelp()); return; }
+  var gk = WB_ALIASES[text] || null, zones = null, title = '';
+  if (gk) { zones = WB_GROUPS[gk].zones; title = '<b>' + wbEsc(WB_GROUPS[gk].name) + '</b>\n\n'; }
+  else { var zk = Object.keys(ZONES).filter(function(k) { return ZONES[k].enabled !== false && (k === text.replace(/ /g, '_') || String(ZONES[k].name).toLowerCase().indexOf(text) === 0); })[0]; if (zk) zones = [zk]; }
+  if (!zones) { await wbSendMessage(chatId, 'Non conosco “' + wbEsc(text) + '”.\n\n' + wbHelp()); return; }
+  // limite: 20 richieste l'ora per chat (un contatore con scadenza), per non consumare Redis se qualcuno insiste
+  var cKey = 'windbot:rate:' + chatId, cnt = parseInt(await kvCmd(['INCR', cKey], restUrl, restToken), 10) || 0;
+  if (cnt === 1) await kvCmd(['EXPIRE', cKey, '3600'], restUrl, restToken);
+  if (cnt > 20) { await wbSendMessage(chatId, 'Troppe richieste in quest’ora, riprova più tardi.'); return; }
+  var blocks = await Promise.all(zones.map(function(k) { return wbZoneBlock(k, restUrl, restToken); }));
+  await wbSendMessage(chatId, title + blocks.filter(Boolean).join('\n\n─────────\n\n'));
+}
+// ===== fine bot =====
+
 module.exports = async function handler(req, res) {
 
 // getNowRome spostata a livello modulo (audit A6) — vedi definizione sopra fetchECMWF
@@ -3388,6 +3534,26 @@ var zoneKey = req.query.zone || null;
 var sgKey = process.env.STORMGLASS_KEY || null;
 var kvUrl = process.env.UPSTASH_REDIS_REST_URL || null;
 var kvToken = process.env.UPSTASH_REDIS_REST_TOKEN || null;
+
+// /api/engine?action=wind_bot -- webhook di Telegram (POST). Si accetta solo con l'intestazione segreta; risponde sempre 200 (Telegram altrimenti ripete l'invio).
+// /api/engine?action=wind_bot_setup -- con CRON_SECRET: registra il webhook presso Telegram (una volta, dopo aver messo WIND_TELEGRAM_TOKEN in Vercel).
+if (action === 'wind_bot') {
+  var wbSec = wbWebhookSecret();
+  if (!wbSec || req.headers['x-telegram-bot-api-secret-token'] !== wbSec) return res.status(401).json({ error: 'Unauthorized' });
+  try { await wbHandleUpdate(req.body, kvUrl, kvToken); } catch (eWb) { /* mai errori verso Telegram: si ripeterebbe l'invio */ }
+  return res.status(200).json({ ok: true });
+}
+if (action === 'wind_bot_setup') {
+  if (!requireSecret(req)) return res.status(401).json({ error: 'Unauthorized' });
+  var wbTok = process.env.WIND_TELEGRAM_TOKEN || '';
+  if (!wbTok) return res.status(400).json({ ok: false, error: 'WIND_TELEGRAM_TOKEN non impostato in Vercel' });
+  try {
+    var wbHost = (req.headers['x-forwarded-host'] || req.headers.host || 'nautilus-red.vercel.app').toString();
+    var wbR = await fetch('https://api.telegram.org/bot' + wbTok + '/setWebhook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'https://' + wbHost + '/api/engine?action=wind_bot', secret_token: wbWebhookSecret(), allowed_updates: ['message'] }) });
+    var wbJ = null; try { wbJ = await wbR.json(); } catch (eJ) {}
+    return res.status(200).json({ ok: !!(wbJ && wbJ.ok), telegram: wbJ ? { ok: wbJ.ok, description: wbJ.description || null } : null, webhook: 'https://' + wbHost + '/api/engine?action=wind_bot' });
+  } catch (eS) { return res.status(500).json({ ok: false, error: String(eS.message || eS).split(wbTok).join('***') }); }
+}
 
 // /api/engine?action=livorno_now -- il VALORE UNICO di Livorno (vedi il commento sopra lnDecide): lo usano index, mappa2 e previsioni. Sola lettura, pubblica.
 // Tre letture Redis piccole; AROME da Open-Meteo solo se la lettura vera non e' recente, con cache di 10 minuti (ln_arome).
@@ -8520,7 +8686,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.63 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.64 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };

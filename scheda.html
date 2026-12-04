@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#020c18">
-<!-- NAUTILUS scheda.html v1.1 -- 2026-12-04. v1.1: grafico delle prossime 12 ore (modello ora per ora, previsione, frecce di direzione) e ora vera sulle bussole di previsione. v1.0: Scheda grafica di una zona (link dal bot Telegram del vento). Legge UNA sola azione del motore, action=scheda&zone=<chiave>, che da' gli stessi valori del bot piu' 24 ore di serie. -->
+<!-- NAUTILUS scheda.html v1.2 -- 2026-12-04. v1.2: tolte le note sotto i grafici, legenda con i colori della forza del vento, raffiche in bianco (il giallo e' gia' un colore di forza). v1.1: grafico delle prossime 12 ore (modello ora per ora, previsione, frecce di direzione) e ora vera sulle bussole di previsione. v1.0: Scheda grafica di una zona (link dal bot Telegram del vento). Legge UNA sola azione del motore, action=scheda&zone=<chiave>, che da' gli stessi valori del bot piu' 24 ore di serie. -->
 <title>NAUTILUS -- Scheda zona</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23030e1c' stroke='%230af0ff' stroke-width='6'/%3E%3Cpolygon points='50,14 43,54 50,48 57,54' fill='%230af0ff'/%3E%3Cpolygon points='50,86 43,50 50,56 57,50' fill='%233a7090'/%3E%3C/svg%3E">
 <style>
@@ -49,7 +49,7 @@ footer { margin-top: 22px; font-size: 0.72rem; color: var(--muted); text-align: 
 <div class="chips" id="chips"></div>
 <div id="corpo"></div>
 <button id="agg" type="button">Aggiorna</button>
-<footer>NAUTILUS scheda v1.1 · dati del motore (stessi del bot Telegram) · ora italiana</footer>
+<footer>NAUTILUS scheda v1.2 · dati del motore (stessi del bot Telegram) · ora italiana</footer>
 
 <script>
 (function () {
@@ -99,6 +99,7 @@ footer { margin-top: 22px; font-size: 0.72rem; color: var(--muted); text-align: 
     });
     return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg>';
   }
+  var KEY = '<div class="small" style="margin-top:3px">' + [['#3d8bff', 'sotto 7'], ['#22dd88', '7-12'], ['#f0d020', '12-18'], ['#ff9a2e', '18-25'], ['#ff4444', '25-34'], ['#b44cff', 'oltre 34']].map(function (c) { return '<span style="color:' + c[0] + '">●</span> ' + c[1]; }).join(' &nbsp;') + ' kn</div>';
   function legend(items) { return '<div class="small" style="margin-top:4px">' + items.map(function (i) { return '<span style="color:' + i[0] + '">●</span> ' + i[1]; }).join(' &nbsp; ') + '</div>'; }
 
   // grafico delle prossime 12 ore: modello ora per ora (action=grid, lo stesso della pagina previsioni), punti della previsione e freccia di direzione sotto ogni ora.
@@ -116,7 +117,7 @@ footer { margin-top: 22px; font-size: 0.72rem; color: var(--muted); text-align: 
     pts.forEach(function (p, j) {
       var cx = X(j + 1), lab = p && p.time ? p.time.slice(0, 2) : '';
       if (p && p.speed !== null && p.speed !== undefined) {
-        if (p.gust) g += '<circle cx="' + cx.toFixed(1) + '" cy="' + Y(p.gust).toFixed(1) + '" r="2.5" fill="#f0b429"/>';
+        if (p.gust) g += '<circle cx="' + cx.toFixed(1) + '" cy="' + Y(p.gust).toFixed(1) + '" r="2.5" fill="#ffffff" opacity="0.85"/>';
         g += '<circle cx="' + cx.toFixed(1) + '" cy="' + Y(p.speed).toFixed(1) + '" r="4.5" fill="' + sq(p.speed) + '"/>' +
           '<text x="' + cx.toFixed(1) + '" y="' + (Y(p.speed) + 17).toFixed(1) + '" text-anchor="middle" fill="#c8dff0" font-size="12">' + Math.round(p.speed) + '</text>';
         var rot = (p.dir === null || p.dir === undefined) ? null : (Math.round(p.dir) + 180) % 360, col = sq(p.speed);
@@ -138,8 +139,7 @@ footer { margin-top: 22px; font-size: 0.72rem; color: var(--muted); text-align: 
       for (var i = 1; i <= 12; i++) pts.push(fc['h' + i] || null);
       ['h1', 'h3', 'h6', 'h9', 'h12'].forEach(function (k) { if (f[k] && f.ore && f.ore[k]) ours[hhmm(f.ore[k]).slice(0, 2)] = f[k]; });
       box.innerHTML = '<div class="small" style="margin-bottom:4px">Prossime 12 ore, ora per ora</div>' + fc12Chart(pts, ours) +
-        legend([['#7aaac0', 'modello'], ['#0af0ff', 'previsione (cerchio)'], ['#f0b429', 'raffiche']]) +
-        '<div class="small" style="margin-top:2px">Sotto ogni ora: la freccia indica verso dove va il vento. Le ore della previsione contano dall’uscita.</div>';
+        legend([['#7aaac0', 'modello'], ['#0af0ff', 'previsione (cerchio)'], ['#ffffff', 'raffiche'], ['#c8dff0', '↓ freccia: verso dove va il vento']]) + KEY;
     }).catch(function () { box.innerHTML = '<div class="small">Previsione oraria del modello non disponibile.</div>'; });
   }
 
@@ -157,14 +157,14 @@ footer { margin-top: 22px; font-size: 0.72rem; color: var(--muted); text-align: 
       (v.raffica ? '<div class="small">raffiche ' + num(v.raffica, 0) + ' kn</div>' : '') +
       '</div></div><div>' + dlt(v.var_1h, 'kn nell’ultima ora', 1, 0) + dlt(v.var_3h, 'kn nelle 3 ore', 2, 0) + '</div>' +
       '<div class="note">Lettura delle ' + hhmm(v.ora) + (v.fonte ? ' · ' + v.fonte : '') + (v.nota ? '<br>' + v.nota : '') + '</div></div>';
-    h += '<div class="card"><h2>Vento: ultime 24 ore</h2>' + chart(ser.ore, [{ v: ser.vento_modello, col: '#7aaac0', w: 2, dash: true }, { v: ser.vento_obs, col: '#0af0ff', w: 2.8, last: true }, { v: ser.raffica, col: '#f0b429', dots: true }], { zero: true, minSpan: 10 }) +
-      legend([['#0af0ff', 'misurato'], ['#7aaac0', 'modello'], ['#f0b429', 'raffiche']]) + '</div>';
+    h += '<div class="card"><h2>Vento: ultime 24 ore</h2>' + chart(ser.ore, [{ v: ser.vento_modello, col: '#7aaac0', w: 2, dash: true }, { v: ser.vento_obs, col: '#0af0ff', w: 2.8, last: true }, { v: ser.raffica, col: '#ffffff', dots: true }], { zero: true, minSpan: 10 }) +
+      legend([['#0af0ff', 'misurato'], ['#7aaac0', 'modello'], ['#ffffff', 'raffiche']]) + '</div>';
     var oreF = (f && f.ore) || {}, lab = function(k, fb) { return oreF[k] ? 'alle ' + hhmm(oreF[k]) : fb; };
     h += '<div class="card"><h2>Previsione</h2><div class="fc">' +
       [[lab('h3', 'tra 3 ore'), f && f.h3], [lab('h6', 'tra 6 ore'), f && f.h6]].map(function (x) { var q = x[1]; if (!q) return '<div><div class="t">' + x[0] + '</div><div class="v">–</div></div>'; var deg = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SO: 225, O: 270, NO: 315, NNE: 22, ENE: 67, ESE: 112, SSE: 157, SSO: 202, OSO: 247, ONO: 292, NNO: 337 }[q.dir]; return '<div><div class="t">' + x[0] + '</div>' + compass(deg === undefined ? null : deg, q.kn, 84) + '<div class="v" style="color:' + sq(q.kn) + '">' + q.kn + ' kn</div><div class="small">da ' + (q.dir || '–') + '</div></div>'; }).join('') +
       '</div><div id="fc12" style="margin-top:12px"></div>' + (f && f.fatta ? '<div class="note">Previsione delle ' + hhmm(f.fatta) + ' del ' + dm(f.fatta) + '</div>' : '') + '</div>';
     h += '<div class="card"><h2>Pressione</h2><div class="row"><div class="big" style="color:#c8dff0">' + num(p.hpa, 0) + '<span class="unit">hPa</span></div></div><div>' + dlt(p.var_1h, 'hPa nell’ultima ora', 0.3, 1) + dlt(p.var_3h, 'hPa nelle 3 ore', 1, 1) + '</div>' +
-      chart(ser.ore, [{ v: ser.pressione, col: '#c8dff0', w: 2.8, last: true }], { minSpan: 4, dec: 0 }) + '<div class="small">La scala ha un minimo di 4 hPa: una pressione ferma resta piatta.</div></div>';
+      chart(ser.ore, [{ v: ser.pressione, col: '#c8dff0', w: 2.8, last: true }], { minSpan: 4, dec: 0 }) + '</div>';
     h += '<div class="card"><h2>Temperatura</h2><div class="row"><div class="big" style="color:#ffcf8a">' + num(t.c, 1) + '<span class="unit">°C</span></div></div><div>' + dlt(t.var_1h, '° nell’ultima ora', 0.3, 1) + dlt(t.var_3h, '° nelle 3 ore', 0.5, 1) + '</div>' +
       chart(ser.ore, [{ v: ser.temperatura, col: '#ffcf8a', w: 2.8, last: true }], { minSpan: 4, dec: 0 }) + '</div>';
     $('corpo').innerHTML = h;

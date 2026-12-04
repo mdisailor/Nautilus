@@ -1,4 +1,4 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.66 - by mdisailor engine - v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.67 - by mdisailor engine - v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
@@ -3445,13 +3445,25 @@ function wbForecast(item, h) { // previsione a +h ore dal testo salvato ("H+3: 1
 }
 async function wbZoneBlock(zoneKey, restUrl, restToken) {
   var z = ZONES[zoneKey]; if (!z) return null;
-  var rr = await Promise.all([wbRecent(zoneKey, 13, restUrl, restToken), kvGet('predict_history:' + zoneKey, restUrl, restToken)]);
+  var rr = await Promise.all([wbRecent(zoneKey, 13, restUrl, restToken), kvGet('predict_history:' + zoneKey, restUrl, restToken), z.bias_station ? kvGet('bias_samples:' + z.bias_station, restUrl, restToken) : null]);
   var recs = rr[0], ph = Array.isArray(rr[1]) ? rr[1].slice().sort(function(a, b) { return new Date(b.generated_at) - new Date(a.generated_at); })[0] : null;
   var last = null, lastIdx = -1;
   for (var i = recs.length - 1; i >= 0; i--) { if (recs[i] && (recs[i].wind_obs !== null || recs[i].wind_om !== null)) { last = recs[i]; lastIdx = i; break; } }
   if (!last) return '<b>' + wbEsc(z.name) + '</b>\nnessun dato recente';
   var ageH = recs.length - 1 - lastIdx;
   var obs = last.wind_obs !== null, wind = obs ? last.wind_obs : last.wind_om, dir = obs ? last.dir_obs : last.dir_om, gust = obs ? last.gust_obs : last.gust_om;
+  // 2026-12-03 (v2.14.67): il record orario e' uno per ora (scritto ogni 30 minuti, ma con l'ora in chiave), quindi mostrava sempre "le 15:00", "le 16:00" anche con lettura di 10 minuti fa.
+  // Se la stazione della zona ha un campione piu' recente di quello dell'ora, per il VENTO si usa il campione e si scrive la sua ora vera (obs_time, altrimenti l'ora di cattura).
+  // Temperatura e pressione restano quelle dell'ora (il campione non le porta) e la riga dell'ora lo dice.
+  var wbSmp = Array.isArray(rr[2]) ? rr[2][0] : null, wbWindMs = null;
+  if (wbSmp && wbSmp.station && wbSmp.station.wind_kt !== null && wbSmp.station.wind_kt !== undefined && !isNaN(Number(wbSmp.station.wind_kt))) {
+    var wbTs = Date.parse(wbSmp.ts), wbObs = Date.parse(wbSmp.station.obs_time), wbNow = Date.now();
+    var wbT = (!isNaN(wbObs) && wbObs <= wbNow + 5 * 60000) ? wbObs : wbTs;
+    var wbHourMs = wbNow - (recs.length - 1 - lastIdx) * 3600000; wbHourMs = wbHourMs - (wbHourMs % 3600000);
+    if (!isNaN(wbT) && wbT >= wbHourMs && wbNow - wbT < 3 * 3600000 && wbSmp.station.direction !== null && wbSmp.station.direction !== undefined) {
+      wind = Number(wbSmp.station.wind_kt); dir = Number(wbSmp.station.direction); gust = (wbSmp.station.gust_kt !== null && wbSmp.station.gust_kt !== undefined) ? Number(wbSmp.station.gust_kt) : gust; wbWindMs = wbT; obs = true;
+    }
+  }
   var temp = last.t_real !== null ? last.t_real : last.t_om;
   var pr = function(r) { return r ? (r.p_obs !== null ? r.p_obs : r.p_om) : null; };
   var pNow = pr(last), p1 = (lastIdx >= 1) ? pr(recs[lastIdx - 1]) : null, p3 = (lastIdx >= 3) ? pr(recs[lastIdx - 3]) : null;
@@ -3462,7 +3474,9 @@ async function wbZoneBlock(zoneKey, restUrl, restToken) {
   var f = function(v, d) { return (v === null || v === undefined) ? '–' : String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).replace('.', ','); };
   var L = [];
   L.push('<b>' + wbEsc(z.name) + '</b>' + (ageH > 1 ? '  <i>(dato di ' + ageH + ' ore fa)</i>' : ''));
-  L.push('🕐 dato delle ' + wbRome(new Date(Date.now() - (recs.length - 1 - lastIdx) * 3600000), false) + ' (ora italiana)');
+  var wbHrD = new Date(Date.now() - (recs.length - 1 - lastIdx) * 3600000);
+  L.push(wbWindMs ? '🕐 ' + wbRome(wbHrD, false).slice(0, 5) + ' · vento delle ' + wbRome(new Date(wbWindMs), true).slice(6) + ' · temperatura e pressione delle ' + wbRome(wbHrD, false).slice(6)
+                  : '🕐 ' + wbRome(wbHrD, false).slice(0, 5) + ' · dato delle ' + wbRome(wbHrD, false).slice(6));
   L.push(wbSquare(wind) + ' <b>Vento ' + f(wind, 0) + ' kn</b>' + (dir !== null && dir !== undefined ? ' da ' + wbCompass(dir) : '') + (gust ? ' · raffiche ' + f(gust, 0) : ''));
   L.push('      nell’ultima ora ' + wbFmtDelta(wbDelta(wind, w1, 0), ' kn', 1) + ' · nelle 3 ore ' + wbFmtDelta(wbDelta(wind, w3, 0), ' kn', 2));
   L.push('🌡 <b>Temperatura ' + f(temp, 1) + ' °C</b>');
@@ -3473,7 +3487,7 @@ async function wbZoneBlock(zoneKey, restUrl, restToken) {
   var f3 = wbForecast(ph, 3), f6 = wbForecast(ph, 6);
   if (f3 || f6) {
     var one = function(x) { return x ? wbSquare(x.kn) + ' ' + x.kn + ' kn' + (x.dir ? ' da ' + x.dir : '') : '–'; };
-    L.push('🔮 <b>Previsione</b>' + (ph && ph.generated_at ? ' <i>(fatta alle ' + wbRome(new Date(ph.generated_at), true) + ')</i>' : '') + '\n      tra 3 ore ' + one(f3) + ' · tra 6 ore ' + one(f6));
+    L.push('🔮 <b>Previsione' + (ph && ph.generated_at ? ' delle ' + wbRome(new Date(ph.generated_at), true) : '') + '</b>' + '\n      tra 3 ore ' + one(f3) + ' · tra 6 ore ' + one(f6));
   }
   return L.join('\n');
 }
@@ -3663,7 +3677,7 @@ var activeZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled
 var romeParts2 = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
     var rp2 = {}; romeParts2.forEach(function(p) { rp2[p.type] = p.value; });
     var romeNow = rp2.year + '-' + rp2.month + '-' + rp2.day + 'T' + rp2.hour + ':' + rp2.minute;
-    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.66', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
+    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.67', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
 }
 
 // /api/engine?action=cron - called by cron-job.org every hour for all zones
@@ -8691,7 +8705,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.66 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.67 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };
@@ -8822,4 +8836,4 @@ async function runLammaBiasCron(kvUrl, kvToken) {
 
 
 
-// Fine codice - NAUTILUS ENGINE v2.14.66
+// Fine codice - NAUTILUS ENGINE v2.14.67

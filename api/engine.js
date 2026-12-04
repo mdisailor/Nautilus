@@ -1,4 +1,4 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.67 - by mdisailor engine - v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.69 - by mdisailor engine - v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
@@ -3132,6 +3132,13 @@ async function zhLastHourAge(zone, nowMs, restUrl, restToken) {
 // il limite dei 90 minuti per la media e' quindi sostenuto dai dati (a 90 minuti media e AROME sono pari).
 // Idea per dopo: la media degli ultimi 10 minuti di una serie di Livornometeo invecchia meglio di una lettura singola (0.62 / 1.56 / 1.94 / 2.45 a 0/15/30/60 minuti contro
 // 1.54 / 2.07 / 2.41 / 2.88): servirebbe un riassunto piccolo salvato al momento del segnalibro serie (la serie intera e' troppo pesante da leggere ad ogni chiamata).
+// 2026-12-04 (v2.14.69): WINDFINDER SPENTO per Livorno. La stazione 'Porto di Livorno' su Windfinder non trasmette da oltre 7 giorni (messaggio della pagina, verificato da M il 4/12) e il
+// report lm_factor_report mostra che dal 6/11 gli orari del campione 'automatico' sono ore tonde con eta' fissa a 11 minuti (prima erano :10/:20/:40/:50) e i valori seguono il modello,
+// non la stazione (3/12 06:00 UTC: 4.0 kn contro 10.5 della lettura di LivornoPorto#): il fattore tarato il 23/10-5/11 sarebbe stato applicato a un dato che non e' una misura. Con questo
+// interruttore a false lnDecide ignora il campione di Windfinder e resta: LivornoPorto# se ha meno di 30 minuti, altrimenti AROME (rapporto lettura/AROME 1.03, errore medio 2.80 kn
+// contro 3.55 della regola con Windfinder nel test lasciando fuori un giorno), altrimenti l'ultima lettura di LivornoPorto# segnata come vecchia. Se la stazione torna a trasmettere
+// (orari con i minuti), rimettere true: il resto del codice di Windfinder non e' stato toccato.
+var LN_WF_ENABLED = false;
 var LN_LM_FRESH_MIN = 30, LN_WF_FRESH_MIN = 45, LN_WF_BLEND_MAX_MIN = 90, LN_BLEND_FROM_KN = 8, LN_AR_CACHE_S = 600;
 function lnNum(v) { return (v !== null && v !== undefined && v !== '' && !isNaN(Number(v))) ? Number(v) : null; }
 function lnInterpDir(a, b, f) { var d = ((b - a + 540) % 360) - 180; return ((a + d * f) % 360 + 360) % 360; }
@@ -3205,6 +3212,7 @@ function manualNowBuild(id, st, series, readings, models, nowMs) {
   return out;
 }
 function lnDecide(lmS, wfS, ar, nowMs, o) {
+  if (!LN_WF_ENABLED) wfS = null; // vedi il commento su LN_WF_ENABLED
   o = o || {}; var lmMax = o.lmMax || LN_LM_FRESH_MIN, wfMax = o.wfMax || LN_WF_FRESH_MIN, blMax = o.blendMax || LN_WF_BLEND_MAX_MIN, det = {}, lm = null, wf = null;
   if (lmS && lmS.station && lnNum(lmS.station.wind_kt) !== null && lnNum(lmS.station.direction) !== null) {
     var tl = Date.parse(lmS.ts);
@@ -3420,6 +3428,7 @@ function wbRome(d, withMin) { // data e ora di Roma, per esempio "03/12 12:00"
   try { var p = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d), g = {}; p.forEach(function(x) { g[x.type] = x.value; });
     return g.day + '/' + g.month + ' ' + g.hour + ':' + (withMin ? g.minute : '00'); } catch (e) { return d.toISOString().slice(5, 16).replace('T', ' '); }
 }
+function f0(v) { return String(Math.round(v)); }
 function wbEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 // ultimi n record orari della zona (dal piu' vecchio al piu' recente); i mesi attraversati si leggono con una HMGET ciascuno
 async function wbRecent(zone, n, restUrl, restToken) {
@@ -3445,7 +3454,7 @@ function wbForecast(item, h) { // previsione a +h ore dal testo salvato ("H+3: 1
 }
 async function wbZoneBlock(zoneKey, restUrl, restToken) {
   var z = ZONES[zoneKey]; if (!z) return null;
-  var rr = await Promise.all([wbRecent(zoneKey, 13, restUrl, restToken), kvGet('predict_history:' + zoneKey, restUrl, restToken), z.bias_station ? kvGet('bias_samples:' + z.bias_station, restUrl, restToken) : null]);
+  var rr = await Promise.all([wbRecent(zoneKey, 13, restUrl, restToken), kvGet('predict_history:' + zoneKey, restUrl, restToken), z.bias_station ? kvGet('bias_samples:' + z.bias_station, restUrl, restToken) : null, zoneKey === 'livorno' ? kvGet('bias_samples:livornometeo_porto', restUrl, restToken) : null]);
   var recs = rr[0], ph = Array.isArray(rr[1]) ? rr[1].slice().sort(function(a, b) { return new Date(b.generated_at) - new Date(a.generated_at); })[0] : null;
   var last = null, lastIdx = -1;
   for (var i = recs.length - 1; i >= 0; i--) { if (recs[i] && (recs[i].wind_obs !== null || recs[i].wind_om !== null)) { last = recs[i]; lastIdx = i; break; } }
@@ -3456,7 +3465,26 @@ async function wbZoneBlock(zoneKey, restUrl, restToken) {
   // Se la stazione della zona ha un campione piu' recente di quello dell'ora, per il VENTO si usa il campione e si scrive la sua ora vera (obs_time, altrimenti l'ora di cattura).
   // Temperatura e pressione restano quelle dell'ora (il campione non le porta) e la riga dell'ora lo dice.
   var wbSmp = Array.isArray(rr[2]) ? rr[2][0] : null, wbWindMs = null;
-  if (wbSmp && wbSmp.station && wbSmp.station.wind_kt !== null && wbSmp.station.wind_kt !== undefined && !isNaN(Number(wbSmp.station.wind_kt))) {
+  // 2026-12-04 (v2.14.68, rivisto v2.14.69): Livorno ha il suo valore unico (come livorno_now, Windfinder spento: vedi LN_WF_ENABLED). Nel bot, senza chiamate esterne:
+  // 1) lettura di LivornoPorto# con meno di 30 minuti -> quella, con la sua ora; 2) altrimenti AROME dalla cache che tengono calda le pagine (ln_arome, ultimi 30 minuti), scritto
+  // "modello AROME", con sotto l'ultima lettura vera e la sua ora; 3) altrimenti l'ultima lettura di LivornoPorto# con la sua eta' (fino a 6 ore); 4) altrimenti il record orario.
+  var wbLnTag = '', wbLnExtra = '';
+  if (zoneKey === 'livorno') {
+    var wbNowMs = Date.now(), wbLmS = Array.isArray(rr[3]) ? rr[3][0] : null, wbLmT = (wbLmS && wbLmS.station) ? Date.parse(wbLmS.ts) : NaN;
+    var wbLmOk = !isNaN(wbLmT) && wbLmS.station.wind_kt !== null && wbLmS.station.wind_kt !== undefined && !isNaN(Number(wbLmS.station.wind_kt)) && wbLmS.station.direction !== null && wbLmS.station.direction !== undefined;
+    var wbLmAge = wbLmOk ? Math.round((wbNowMs - wbLmT) / 60000) : null;
+    var wbLmTxt = wbLmOk ? ' (LivornoPorto#: ' + f0(Number(wbLmS.station.wind_kt)) + ' kn da ' + wbCompass(Number(wbLmS.station.direction)) + ' alle ' + wbRome(new Date(wbLmT), true).slice(6) + ', ' + (wbLmAge < 120 ? wbLmAge + ' min' : Math.round(wbLmAge / 60) + ' ore') + ' fa)' : '';
+    var wbArC = await kvGet('ln_arome', restUrl, restToken), wbAr = (wbArC && wbArC.v && (wbNowMs - Date.parse(wbArC.ts)) < 30 * 60000) ? wbArC.v : null;
+    if (wbLmOk && wbLmAge <= LN_LM_FRESH_MIN) {
+      wind = Number(wbLmS.station.wind_kt); dir = Number(wbLmS.station.direction); gust = null; wbWindMs = wbLmT; obs = true; wbLnTag = ' (LivornoPorto#)'; wbSmp = null;
+    } else if (wbAr && wbAr.speed !== null && wbAr.speed !== undefined) {
+      wind = Number(wbAr.speed); dir = (wbAr.dir !== null && wbAr.dir !== undefined) ? Number(wbAr.dir) : dir; gust = (wbAr.gust !== null && wbAr.gust !== undefined) ? Number(wbAr.gust) : null;
+      wbWindMs = Date.parse(wbArC.ts); obs = true; wbLnTag = ' (modello AROME, nessuna lettura recente)'; wbLnExtra = wbLmTxt; wbSmp = null;
+    } else if (wbLmOk && wbLmAge <= 360) {
+      wind = Number(wbLmS.station.wind_kt); dir = Number(wbLmS.station.direction); gust = null; wbWindMs = wbLmT; obs = true; wbLnTag = ' (LivornoPorto#, ' + (wbLmAge < 120 ? wbLmAge + ' min' : Math.round(wbLmAge / 60) + ' ore') + ' fa)'; wbSmp = null;
+    } else { wbSmp = null; } // Windfinder non si usa piu' (v2.14.69): nel record orario resta comunque il dato dell'ora
+  }
+  if (!wbWindMs && wbSmp && wbSmp.station && wbSmp.station.wind_kt !== null && wbSmp.station.wind_kt !== undefined && !isNaN(Number(wbSmp.station.wind_kt))) {
     var wbTs = Date.parse(wbSmp.ts), wbObs = Date.parse(wbSmp.station.obs_time), wbNow = Date.now();
     var wbT = (!isNaN(wbObs) && wbObs <= wbNow + 5 * 60000) ? wbObs : wbTs;
     var wbHourMs = wbNow - (recs.length - 1 - lastIdx) * 3600000; wbHourMs = wbHourMs - (wbHourMs % 3600000);
@@ -3475,9 +3503,10 @@ async function wbZoneBlock(zoneKey, restUrl, restToken) {
   var L = [];
   L.push('<b>' + wbEsc(z.name) + '</b>' + (ageH > 1 ? '  <i>(dato di ' + ageH + ' ore fa)</i>' : ''));
   var wbHrD = new Date(Date.now() - (recs.length - 1 - lastIdx) * 3600000);
-  L.push(wbWindMs ? '🕐 ' + wbRome(wbHrD, false).slice(0, 5) + ' · vento delle ' + wbRome(new Date(wbWindMs), true).slice(6) + ' · temperatura e pressione delle ' + wbRome(wbHrD, false).slice(6)
+  L.push(wbWindMs ? '🕐 ' + wbRome(wbHrD, false).slice(0, 5) + ' · vento delle ' + wbRome(new Date(wbWindMs), true).slice(6) + wbLnTag + ' · temperatura e pressione delle ' + wbRome(wbHrD, false).slice(6)
                   : '🕐 ' + wbRome(wbHrD, false).slice(0, 5) + ' · dato delle ' + wbRome(wbHrD, false).slice(6));
   L.push(wbSquare(wind) + ' <b>Vento ' + f(wind, 0) + ' kn</b>' + (dir !== null && dir !== undefined ? ' da ' + wbCompass(dir) : '') + (gust ? ' · raffiche ' + f(gust, 0) : ''));
+  if (wbLnExtra) L.push('      <i>' + wbLnExtra.trim().replace(/^\(|\)$/g, '') + '</i>');
   L.push('      nell’ultima ora ' + wbFmtDelta(wbDelta(wind, w1, 0), ' kn', 1) + ' · nelle 3 ore ' + wbFmtDelta(wbDelta(wind, w3, 0), ' kn', 2));
   L.push('🌡 <b>Temperatura ' + f(temp, 1) + ' °C</b>');
   L.push('      nell’ultima ora ' + wbFmtDelta(wbDelta(temp, t1, 1), ' °', 0.3) + ' · nelle 3 ore ' + wbFmtDelta(wbDelta(temp, t3, 1), ' °', 0.5));
@@ -3677,7 +3706,7 @@ var activeZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled
 var romeParts2 = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
     var rp2 = {}; romeParts2.forEach(function(p) { rp2[p.type] = p.value; });
     var romeNow = rp2.year + '-' + rp2.month + '-' + rp2.day + 'T' + rp2.hour + ':' + rp2.minute;
-    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.67', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
+    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.69', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
 }
 
 // /api/engine?action=cron - called by cron-job.org every hour for all zones
@@ -8705,7 +8734,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.67 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.69 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };
@@ -8836,4 +8865,4 @@ async function runLammaBiasCron(kvUrl, kvToken) {
 
 
 
-// Fine codice - NAUTILUS ENGINE v2.14.67
+// Fine codice - NAUTILUS ENGINE v2.14.69

@@ -1,4 +1,4 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.72 - by mdisailor engine - v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.73 - by mdisailor engine - v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
@@ -3382,6 +3382,26 @@ async function sendTelegramAlert(text) {
   }
 }
 
+// ===== PREVISIONE "OMBRA" (v2.14.73, 11/12/2026) =====
+// Correzione statistica per zona e orizzonte: nuovo = a + b * (stima grezza dell'AI) + c * (vento di adesso). SOLO SALVATA accanto alla previsione (campo forecast_hN_new), mai mostrata:
+// forecast_hN resta quello di prima. Serve a confrontare sul campo per 2-3 settimane prima di cambiare quello che vedono pagine e bot (D73).
+// Origine dei numeri: archivio delle previsioni (22136 confronti, 22 zone, 28/7-30/11/2026, Livorno ESCLUSA: il suo 'misurato' fino al 5/11 era Windfinder e dopo non e' una misura).
+// Retta ridotta verso b=1, c=0 (peso 20 campioni). Prova 'solo passato' dal 1/10, errore medio in nodi a +1/+3/+6/+9/+12 h: AI grezza 2.62/3.12/3.15/3.07/3.00, nostra attuale 2.45/2.95/3.03/2.97/2.90,
+// nuova 1.85/2.35/2.63/2.59/2.54. Formato: zona -> hN -> [a, b, c, campioni]. Da ricalcolare ogni mese con l'archivio (script in analisi/coef.py): i valori cambiano con la stagione.
+// 'grezza' e' forecast_hN_raw (valore estratto dall'AI PRIMA della correzione di bias; se il bias non e' applicato e' forecast_hN), non il modello Open-Meteo.
+var SHADOW_COEF = {"alberese":{"h1":[-1.424,0.878,0.177,48],"h3":[0.913,0.537,0.355,48],"h6":[-1.048,0.931,0.342,47],"h9":[-0.019,1.141,0.064,47],"h12":[-0.213,1.131,0.043,46]},"barcaggio":{"h1":[0.887,0.563,-0.01,45],"h3":[-0.407,0.506,0.258,48],"h6":[0.91,0.328,0.281,47],"h9":[0.011,0.358,0.291,47],"h12":[0.1,0.349,0.239,46]},"bocca_arno":{"h1":[-0.112,0.347,0.685,212],"h3":[1.437,0.605,0.244,213],"h6":[0.958,0.658,0.204,213],"h9":[0.61,0.714,0.175,213],"h12":[-0.316,0.889,0.123,211]},"canale_piombino":{"h1":[-0.208,0.11,0.883,211],"h3":[-0.01,0.168,0.553,212],"h6":[-0.368,0.298,0.398,211],"h9":[-0.673,0.344,0.398,212],"h12":[-1.029,0.428,0.402,210]},"capalbio":{"h1":[-0.184,0.314,0.712,249],"h3":[1.448,0.337,0.564,249],"h6":[2.735,0.516,0.156,248],"h9":[1.033,0.96,-0.025,248],"h12":[1.641,0.734,-0.029,227]},"capraia":{"h1":[0.527,0.115,0.285,213],"h3":[0.788,0.181,0.192,214],"h6":[0.575,0.233,0.14,212],"h9":[0.762,0.216,0.144,213],"h12":[0.61,0.249,0.129,211]},"casotto_gr":{"h1":[0.874,0.483,0.434,248],"h3":[1.388,0.487,0.424,248],"h6":[1.644,0.573,0.265,247],"h9":[2.367,0.851,-0.104,247],"h12":[2.943,0.69,-0.102,246]},"elba_nord":{"h1":[0.594,0.263,0.544,212],"h3":[2.011,0.256,0.264,213],"h6":[2.715,0.389,-0.059,212],"h9":[2.477,0.363,-0.027,212],"h12":[1.638,0.419,0.063,211]},"elba_sud":{"h1":[1.45,0.336,0.174,212],"h3":[2.362,0.199,0.171,213],"h6":[2.381,0.329,0.05,212],"h9":[2.421,0.29,0.03,212],"h12":[1.553,0.299,0.122,211]},"follonica":{"h1":[0.199,0.466,0.502,222],"h3":[1.567,0.231,0.451,223],"h6":[2.711,0.415,-0.043,222],"h9":[2.574,0.566,-0.171,223],"h12":[1.844,0.413,-0.018,209]},"forte_marmi":{"h1":[0.122,0.421,0.591,250],"h3":[-0.771,0.706,0.376,250],"h6":[2.876,0.304,0.262,249],"h9":[2.068,0.627,0.095,249],"h12":[3.173,0.375,0.09,248]},"giglio":{"h1":[1.349,0.227,0.631,212],"h3":[2.736,0.555,0.137,212],"h6":[2.555,0.666,0.031,211],"h9":[1.981,0.643,0.097,211],"h12":[1.797,0.636,0.093,210]},"giglio_castello":{"h1":[3.3,0.379,-0.033,157],"h3":[2.904,0.339,0.037,157],"h6":[3.481,0.281,0.058,156],"h9":[3.568,0.223,0.114,156],"h12":[3.858,0.215,0.097,155]},"gorgona":{"h1":[-0.104,0.376,0.656,250],"h3":[0.902,0.649,0.302,250],"h6":[2.472,0.739,0.099,249],"h9":[1.847,0.717,0.155,249],"h12":[3.136,0.612,0.136,247]},"lido_camaiore":{"h1":[1.218,0.629,0.007,154],"h3":[1.466,0.517,0.139,156],"h6":[2.462,0.357,-0.014,155],"h9":[1.741,0.436,0.004,155],"h12":[0.987,0.29,0.107,153]},"montecristo":{"h1":[1.534,0.259,0.538,249],"h3":[1.467,0.473,0.372,249],"h6":[2.019,0.519,0.263,248],"h9":[1.924,0.571,0.197,248],"h12":[2.869,0.603,0.007,247]},"orbetello":{"h1":[0.082,0.588,0.347,250],"h3":[0.065,0.662,0.328,250],"h6":[0.229,0.888,0.161,249],"h9":[-0.915,1.081,0.136,249],"h12":[-0.33,1.146,-0.011,248]},"punta_ala":{"h1":[1.055,0.675,0.01,185],"h3":[2.213,0.212,0.238,188],"h6":[2.629,0.356,0.021,187],"h9":[2.358,0.513,-0.129,189],"h12":[1.537,0.343,0.03,181]},"quercianella":{"h1":[0.689,0.906,0.155,154],"h3":[1.0,0.629,0.392,153],"h6":[0.739,0.723,0.227,152],"h9":[0.587,0.707,0.34,152],"h12":[0.151,0.654,0.447,152]},"svincenzo":{"h1":[-0.285,0.4,0.632,249],"h3":[1.135,0.419,0.423,249],"h6":[1.796,0.576,0.289,248],"h9":[1.414,0.776,0.032,248],"h12":[1.05,0.895,0.004,247]},"venturina":{"h1":[0.542,0.386,0.571,246],"h3":[0.812,0.401,0.536,246],"h6":[1.965,0.686,0.194,245],"h9":[0.637,1.072,-0.082,247],"h12":[3.742,0.926,-0.277,234]},"viareggio":{"h1":[1.804,0.167,0.446,214],"h3":[1.579,0.851,-0.08,215],"h6":[2.728,0.549,0.0,214],"h9":[4.4,0.275,-0.007,214],"h12":[5.099,0.183,-0.096,213]}};
+function shadowCompute(zoneKey, rec) { // ritorna { hN: valore } o null; non tocca rec
+  var t = SHADOW_COEF[zoneKey]; if (!t || rec.current_wind === null || rec.current_wind === undefined || isNaN(Number(rec.current_wind))) return null;
+  var out = {}, any = false;
+  ['h1', 'h3', 'h6', 'h9', 'h12'].forEach(function(h) {
+    var c = t[h]; if (!c) return;
+    var raw = (rec['forecast_' + h + '_raw'] !== undefined && rec['forecast_' + h + '_raw'] !== null) ? rec['forecast_' + h + '_raw'] : rec['forecast_' + h];
+    if (raw === null || raw === undefined || isNaN(Number(raw))) return;
+    out[h] = Math.max(0, Math.round((c[0] + c[1] * Number(raw) + c[2] * Number(rec.current_wind)) * 10) / 10); any = true;
+  });
+  return any ? out : null;
+}
+// ===== fine previsione ombra =====
 // ===== BOT TELEGRAM DEL VENTO (v2.14.64) =====
 // Risponde a chi scrive il nome di una zona (o di un gruppo di zone) con vento, temperatura, pressione (con le variazioni) e la previsione a +3 e +6 ore.
 // Variabili in Vercel: WIND_TELEGRAM_TOKEN (il bot creato con @BotFather). Il chat di M e' ALERT_TELEGRAM_CHAT (gia' presente); gli altri entrano solo con /ok <id> di M
@@ -3606,6 +3626,31 @@ var kvToken = process.env.UPSTASH_REDIS_REST_TOKEN || null;
 // /api/engine?action=wind_bot_setup -- con CRON_SECRET: registra il webhook presso Telegram (una volta, dopo aver messo WIND_TELEGRAM_TOKEN in Vercel).
 // /api/engine?action=scheda&zone=<chiave> -- pubblica, sola lettura: gli STESSI valori del bot (wbZoneBlock) in forma strutturata, piu' le ultime 24 ore per i grafici (vento osservato e
 // modello, raffiche, pressione, temperatura). La usa scheda.html. Tre-quattro letture Redis; nessuna scrittura, nessuna chiamata esterna.
+// /api/engine?action=shadow_report -- sola lettura: confronto fra previsione attuale (forecast_hN), nuova 'ombra' (forecast_hN_new) e stima grezza dell'AI sulle previsioni di predict_history
+// che hanno gia' il valore misurato (actual_hN). Finestra: ultime 30 previsioni per zona (circa 15 giorni). Stesse righe per i tre metodi.
+if (action === 'shadow_report') {
+  var shZones = Object.keys(ZONES).filter(function(k) { return ZONES[k].enabled !== false && SHADOW_COEF[k]; });
+  var shAgg = {}, shByZone = {}, shFirst = null, shLast = null;
+  var shLists = await Promise.all(shZones.map(function(k) { return kvGet('predict_history:' + k, kvUrl, kvToken); }));
+  shZones.forEach(function(zk, zi) {
+    (Array.isArray(shLists[zi]) ? shLists[zi] : []).forEach(function(it) {
+      if (!it || it.source === 'situazione') return;
+      ['1', '3', '6', '9', '12'].forEach(function(h) {
+        var a = it['actual_' + h + 'h'], nw = it['forecast_h' + h + '_new'], cur = it['forecast_h' + h];
+        var raw = (it['forecast_h' + h + '_raw'] !== undefined && it['forecast_h' + h + '_raw'] !== null) ? it['forecast_h' + h + '_raw'] : cur;
+        if (a === null || a === undefined || nw === undefined || nw === null || cur === null || cur === undefined || raw === null || raw === undefined) return;
+        if (!shFirst || it.generated_at < shFirst) shFirst = it.generated_at; if (!shLast || it.generated_at > shLast) shLast = it.generated_at;
+        var put = function(o, key) { var q = o[key] = o[key] || { n: 0, e_raw: 0, e_att: 0, e_new: 0, b_att: 0, b_new: 0 }; q.n++; q.e_raw += Math.abs(raw - a); q.e_att += Math.abs(cur - a); q.e_new += Math.abs(nw - a); q.b_att += cur - a; q.b_new += nw - a; };
+        put(shAgg, 'h' + h); put(shByZone, zk + '|h' + h);
+      });
+    });
+  });
+  var shFmt = function(q) { return { n: q.n, mae_grezza: Math.round(q.e_raw / q.n * 100) / 100, mae_attuale: Math.round(q.e_att / q.n * 100) / 100, mae_nuova: Math.round(q.e_new / q.n * 100) / 100, bias_attuale: Math.round(q.b_att / q.n * 100) / 100, bias_nuova: Math.round(q.b_new / q.n * 100) / 100 }; };
+  var shOut = { ok: true, v: '2.14.73', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
+  Object.keys(shAgg).forEach(function(k) { shOut.orizzonti[k] = shFmt(shAgg[k]); });
+  if (req.query.zone !== '0') Object.keys(shByZone).forEach(function(k) { if (shByZone[k].n >= 3 && /\|h3$|\|h6$/.test(k)) shOut.zone[k] = shFmt(shByZone[k]); });
+  return res.status(200).json(shOut);
+}
 if (action === 'scheda') {
   var scZone = (req.query.zone || '').toString();
   if (!ZONES[scZone] || ZONES[scZone].enabled === false) return res.status(400).json({ ok: false, error: 'Zona sconosciuta', known: Object.keys(ZONES).filter(function(k) { return ZONES[k].enabled !== false; }) });
@@ -3619,7 +3664,7 @@ if (action === 'scheda') {
       scSer.pressione.push(scPick(r, 'p_obs', 'p_om')); scSer.temperatura.push(scPick(r, 't_real', 't_om'));
     });
     var scGroups = Object.keys(WB_GROUPS).filter(function(k) { return WB_GROUPS[k].zones.indexOf(scZone) >= 0; }).map(function(k) { return { gruppo: k, nome: WB_GROUPS[k].name, zone: WB_GROUPS[k].zones.map(function(zk) { return { zona: zk, nome: ZONES[zk] ? ZONES[zk].name : zk }; }) }; });
-    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.72', scheda: scOut, serie: scSer, gruppi: scGroups });
+    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.73', scheda: scOut, serie: scSer, gruppi: scGroups });
   } catch (eSc) { return res.status(500).json({ ok: false, error: String(eSc.message || eSc) }); }
 }
 if (action === 'wind_bot') {
@@ -3743,7 +3788,7 @@ var activeZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled
 var romeParts2 = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
     var rp2 = {}; romeParts2.forEach(function(p) { rp2[p.type] = p.value; });
     var romeNow = rp2.year + '-' + rp2.month + '-' + rp2.day + 'T' + rp2.hour + ':' + rp2.minute;
-    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.72', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
+    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.73', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
 }
 
 // /api/engine?action=cron - called by cron-job.org every hour for all zones
@@ -7128,6 +7173,11 @@ if (action === 'predict') {
         aiText = predRecord.prediction_text;
       }
     }
+    // 2026-12-11 (v2.14.73): previsione ombra (vedi SHADOW_COEF). Si calcola DOPO bias e riferimento di Livorno, sui valori grezzi; non cambia nessun forecast_hN.
+    try {
+      var shNew = shadowCompute(zoneKey, predRecord);
+      if (shNew) { Object.keys(shNew).forEach(function(hk) { predRecord['forecast_' + hk + '_new'] = shNew[hk]; }); predRecord.shadow_v = '2.14.73'; }
+    } catch (eSh) { /* l'ombra non deve mai far fallire una previsione vera */ }
     if (kvUrl && kvToken) {
       var saveOk = await kvSet(predKey, predRecord, 2592000, kvUrl, kvToken); // 30 days TTL
       if (!saveOk) console.error('predict: kvSet failed for key', predKey);
@@ -8771,7 +8821,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.72 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.73 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };
@@ -8902,4 +8952,4 @@ async function runLammaBiasCron(kvUrl, kvToken) {
 
 
 
-// Fine codice - NAUTILUS ENGINE v2.14.72
+// Fine codice - NAUTILUS ENGINE v2.14.73

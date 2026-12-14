@@ -1,4 +1,4 @@
-# RIPRESA.md — per riprendere NAUTILUS in una chat nuova (18/11/2026, sera)
+# RIPRESA.md — per riprendere NAUTILUS in una chat nuova (aggiornata 11/12/2026: vedi le sezioni 9 e 10)
 
 Questo file non ripete i fatti (sono in CLAUDE.md, ROADMAP.md, METODOLOGIA.md). Dice **come lavorare con M** e **cosa fare esattamente** adesso e alla prossima tappa. Leggerlo per primo.
 
@@ -100,8 +100,35 @@ Base: `https://nautilus-red.vercel.app/api/engine?action=...`. Una chiamata per 
 ## 7. Mappa delle azioni dell'engine (sola lettura salvo dove indicato)
 
 `ping` (versione) · `zone_hourly_status[&mesi=N]` · `zone_hourly_get&zone=&month=&limit=` · `health[&detail=1][&soft=1][&alert=0]` (senza `soft` valuta anche l'avviso Telegram) · `health_log` (registro dei cambi di stato) · `predict_history&zone=&limit=` · `forecast_monitor[&pairs=1]` · `manual_status` · `manual_series_get&station=&bucket=60` · `manual_hourly&station=<id>|all[&rows=0][&singles=0][&validate=0]` · `manual_models_get&station=` · `bias_archive_get&station=&from=&limit=` · `bias_history&station=&limit=` · `model_dir_report[&stations=a,b,c]` · `field_test`. **Scrivono** (chiave `k=mdi` o `secret=`): `manual_models_tick`, `manual_models_backfill`, `manual_submit`, `manual_series_submit` (questi ultimi due li usano i segnalibri), `cron_snap` (`secret=<CRON_SECRET>&zones=a,b`; risponde con `unknown_zones`), `zone_hourly_backfill` (`secret=`, `zones=`, `dry=1`, `reset=1`, `budget=`: si riapre finche' `completato: true`), `archive_export` (`secret=`, `type=index|zone_hourly|manual_series`: lo usa l'Action), `health_alert_test` (`secret=<CRON_SECRET>`, manda un messaggio di prova su Telegram; richiede sempre il segreto). `predict` e' **pubblico** e chiama l'AI (D34).
+**Bot Telegram del vento (dal 3-4/12, motore v2.14.64-72)**: `wind_bot` (webhook di Telegram, POST; segreto derivato da `CRON_SECRET`, intestazione `x-telegram-bot-api-secret-token`; risponde sempre 200), `wind_bot_setup` (con `CRON_SECRET`: registra il webhook, si fa una volta dopo il deploy), `scheda&zone=<chiave>` (pubblica, sola lettura: stessi valori del bot piu' 24 ore di serie; la usa `scheda.html`). Variabili in Vercel: `WIND_TELEGRAM_TOKEN` (il bot creato con @BotFather); la chat di M e' `ALERT_TELEGRAM_CHAT` (gia' presente per gli avvisi di salute). Accessi: gli altri scrivono al bot, M riceve la richiesta con il numero e risponde `ok <numero>`; `revoca <numero>`, `abilitati`; lista in Redis `windbot:allow`; limite 20 richieste/ora per chat (`windbot:rate:<chat>`). Si scrive `a`, `b`, `c`, `d`, `elba` (`e`), `capraia` (`cap`), `giglio` (`g`), `nord` (`n`) o il nome di una zona. Abbinamento delle zone (da rivedere con M): A = viareggio, bocca_arno, livorno; B = livorno, svincenzo, canale_piombino (Vada esclusa); C = canale_piombino, follonica, punta_ala; D = alberese, orbetello, capalbio; Quercianella, Rosignano e Venturina non hanno una zona abbinata nei gruppi. Livorno nel bot: LivornoPorto# fresca (<30 min), poi AROME dalla copia `ln_arome` (tenuta calda dal cron su `livorno_now`), poi l'ultima lettura con la sua eta'. Codice: `wbZoneBlock` (un punto solo, riempie anche `scheda`), `wbHandleUpdate`, `wbRecent`.
 Stazioni manuali: `livornometeo_porto`, `capraiameteo`, `rosignanometeo`, `golfoaranci_lm`. Zone attive: 26 (due ignorate dal controllo: vada e bonifacio); 13 con Haiku 5.5 (`fast=1`), 11 con Sonnet 4.6.
 
 ## 8. Messaggio da incollare per riprendere
 
 > Riprendiamo NAUTILUS. Allego CLAUDE.md, ROADMAP.md, METODOLOGIA.md e RIPRESA.md. Seguiamo la sezione 3 di RIPRESA.md, un punto per volta: parti dal punto [N] e dimmi cosa serve da me.
+
+
+## 9. Ripresa del 4/12 (sera): ripartire dalle previsioni
+
+Stato: motore **v2.14.72** (bot del vento, `scheda`, Windfinder spento per Livorno), `scheda.html` **v1.2**, pagine index v5.7.53, mappa2 v1.24, previsioni v3.20. Cron su `livorno_now` ogni 20 minuti attivo (M). M sta provando il bot su Telegram.
+
+**Si riparte dal punto 1 della lista (modalita' ombra), nell'ordine:**
+1. **Previsioni, modalita' ombra (motore v2.14.73).** Per ogni zona e orizzonte (+1, +3, +6, +9, +12): coefficienti `reale = a + b*modello + c*vento_adesso` (ridge verso b=1, c=0), calcolati con `analisi/an3_*.py` sull'archivio (`predict_archive/*.jsonl`: campi `forecast_hN_raw`, `current_wind`, `actual_hN`; escludere Livorno dal 6/11). Il motore salva `forecast_hN_new` nel record di previsione **senza cambiare** `forecast_hN`. Tabella dei coefficienti dentro il motore con il commento del perche' e della data di calcolo. Nessuna lettura in piu' di Redis oltre alla tabella.
+2. **Confronto in 2-3 settimane**: errore di `forecast_hN_new` contro `forecast_hN` e contro il grezzo, per zona, fascia di vento e orizzonte, con la prova 'solo passato'. Un'azione di sola lettura per il report.
+3. **Valore 'possibile massimo'** (80 percentile dell'errore, per fascia di vento previsto) accanto al valore piu' probabile: gli eventi con vento reale >=15 kn sono sottovalutati da tutti i metodi (previsto ~14-15 contro ~20 reale).
+4. Se regge: la previsione mostrata (previsioni, scheda, bot) usa il valore nuovo; poi ricalcolo mensile dei coefficienti con l'archivio.
+5. **Livorno**: prima rifare il confronto contro LivornoPorto# (la serie `manual_series/livornometeo_porto.jsonl` dell'archivio), poi aggiungerla.
+
+**Altro in sospeso**: scheda pubblica o con chiave; icona vera per la scheda; soglie e notifiche programmate nel bot; estendere la lettura fresca a Capraia#; verifica di Livorno dal 6/11 (D72); sicurezza con Opus 5.5 (D59); `!` per gli errori in mappa2/previsioni (D54); minigrafico della pressione gia' con scala minima 4 hPa (fatto).
+
+**Numeri di riferimento** (da non rifare, solo da confrontare): MAE nodi, solo passato dal 1/10, +1/+3/+6/+9/+12 h: grezzo 2.61/3.10/3.13/3.05/2.98; nostra attuale 2.47/2.96/3.04/2.98/2.91; retta per zona 2.15/2.51/2.66/2.56/2.50; retta + vento adesso 1.86/2.36/2.62/2.58/2.53.
+
+**Regole viste oggi** (M): ogni consegna ha un numero di versione nuovo, **senza lettere**, aggiornato in **tutti** i punti del file (intestazione, `ping`, `engine:` in fondo, ultima riga); mai la parola 'nostra' nei testi ('Previsione', non 'Previsione nostra'); riepiloghi asciutti, niente lunghe spiegazioni. Un invio di file puo' fallire la prima volta ('could not be vouched for'): si riprova una volta.
+
+
+## 10. Stato dell'11/12 e piano: si rivede tutto a inizio 2027 (M, 11/12)
+
+- **Fatto**: motore **v2.14.73** in produzione (11/12): previsione ombra. A ogni previsione si salva `forecast_hN_new` (e `shadow_v`) accanto a `forecast_hN`, che **non cambia**; tabella `SHADOW_COEF` nel motore (22 zone, Livorno esclusa); `action=shadow_report&v=N` (sola lettura) confronta grezza, attuale e nuova sulle previsioni con il misurato (finestra ~15 giorni, 30 per zona). Al primo controllo, subito dopo il deploy, era vuoto (normale). Lo script della tabella e' in `analisi/coef_tabella_previsione_ombra.py`.
+- **Attenzione sui nomi**: nell'archivio `forecast_hN_raw` e' la stima dell'AI PRIMA del bias, non il modello Open-Meteo (nell'analisi del 4/12 era chiamata 'modello grezzo': le cifre valgono, la parola no).
+- **Inizio 2027, in ordine**: (1) scaricare di nuovo l'archivio (zip da GitHub, Code > Download ZIP in versione desktop, o da github.dev con tasto lungo sulla cartella > Download) e aprire `shadow_report`; (2) confronto sul campo grezza/attuale/nuova per zona, fascia di vento (letta sul PREVISTO e sul REALE) e orizzonte, con la prova 'solo passato'; (3) ricalcolare la tabella con tutto l'archivio (stagione diversa), e rifare **Livorno** contro la serie `livornometeo_porto` (LivornoPorto#) dell'archivio; (4) il valore 'possibile massimo' (80 percentile) per gli eventi forti; (5) solo se regge, la previsione nuova diventa quella mostrata (previsioni, scheda, bot).
+- **Nel frattempo** non si cambia niente sulle previsioni mostrate. Windfinder-Livorno resta spento (`LN_WF_ENABLED=false`): la stazione non trasmette ancora all'11/12; si riattiva solo se i campioni tornano con i minuti.

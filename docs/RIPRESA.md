@@ -1,4 +1,4 @@
-# RIPRESA.md — per riprendere NAUTILUS in una chat nuova (aggiornata 11/12/2026: vedi le sezioni 9 e 10)
+# RIPRESA.md — per riprendere NAUTILUS in una chat nuova (aggiornata 14/12/2026: vedi le sezioni 9, 10 e 11)
 
 Questo file non ripete i fatti (sono in CLAUDE.md, ROADMAP.md, METODOLOGIA.md). Dice **come lavorare con M** e **cosa fare esattamente** adesso e alla prossima tappa. Leggerlo per primo.
 
@@ -132,3 +132,14 @@ Stato: motore **v2.14.72** (bot del vento, `scheda`, Windfinder spento per Livor
 - **Attenzione sui nomi**: nell'archivio `forecast_hN_raw` e' la stima dell'AI PRIMA del bias, non il modello Open-Meteo (nell'analisi del 4/12 era chiamata 'modello grezzo': le cifre valgono, la parola no).
 - **Inizio 2027, in ordine**: (1) scaricare di nuovo l'archivio (zip da GitHub, Code > Download ZIP in versione desktop, o da github.dev con tasto lungo sulla cartella > Download) e aprire `shadow_report`; (2) confronto sul campo grezza/attuale/nuova per zona, fascia di vento (letta sul PREVISTO e sul REALE) e orizzonte, con la prova 'solo passato'; (3) ricalcolare la tabella con tutto l'archivio (stagione diversa), e rifare **Livorno** contro la serie `livornometeo_porto` (LivornoPorto#) dell'archivio; (4) il valore 'possibile massimo' (80 percentile) per gli eventi forti; (5) solo se regge, la previsione nuova diventa quella mostrata (previsioni, scheda, bot).
 - **Nel frattempo** non si cambia niente sulle previsioni mostrate. Windfinder-Livorno resta spento (`LN_WF_ENABLED=false`): la stazione non trasmette ancora all'11/12; si riattiva solo se i campioni tornano con i minuti.
+
+## 11. Stato del 14/12
+
+- **Versioni**: motore **v2.14.74**, `scheda.html` v1.2, **mappa2 v1.28**, previsioni v3.20, index v5.7.53.
+- **Inviti al bot (v2.14.74)**: vedi D74 in ROADMAP. Comandi di M: `invito`, `inviti`, `annulla <codice>`, `abilitati`, `revoca <id>`, `ok <id>`. Max 3 persone oltre a M, senza scadenza. Il link si puo' incollare anche in WhatsApp: apre Telegram, o l'app da installare.
+- **mappa2 v1.25-v1.28**: popup delle stazioni manuali piu' brevi e tecnici. Voci: 'Lettura ultimo dato' (senza VECCHIO); 'Modelli delle HH:MM (a N min dal dato)'; '(scarto +x)'; 'Modelli: non ancora disponibili' (dato < 60 min, record orario non ancora scritto) o 'Modelli: non disponibili'; ultima riga 'Mappa: dato reale' oppure 'Mappa: dato recente, modello AROME delle HH:MM'. Etichetta di Livorno 'LivornoPorto#, N min fa' senza 'diretto' e senza VECCHIA/VECCHIO. **Le etichette Windfinder di Livorno non sono state toccate** (si rivedono se riprende). La 1.26 non esiste: lo zip `mappa2-v126` conteneva la 1.25.
+- **Ipotesi da verificare**: 'Modelli: non ancora disponibili' sparisce da solo dopo qualche decina di minuti. Se resta su dati recenti il difetto e' nel motore (`manual_now`, `modello_al_dato`).
+- **Costi**: ~0,13 USD/giorno piatti dal 15/11 (ROADMAP 7.5).
+- **Consegna dei file**: M ha il portatile Windows e non puo' installare GitHub Desktop; github.dev da lui da' 'Unable to resolve resource' (non risolto). Usa *Add file > Upload files* su github.com (carica piu' file e cartelle in un commit; gli zip vanno estratti prima). I nomi dei file dentro lo zip restano uguali (`mappa2.html`...), il numero di versione e' solo nel nome dello zip e dentro il file.
+- **Cartella docs**: contiene `analisi/` come sottocartella (script `.py`, da non eseguire: servono a ricalcolare a inizio 2027, `coef_tabella_previsione_ombra.py` e' il principale).
+- **Si riparte come da sezione 10** (revisione di tutto a inizio 2027). Prima: leggere `shadow_report` dopo qualche giorno di previsioni.

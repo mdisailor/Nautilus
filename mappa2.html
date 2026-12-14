@@ -1,4 +1,4 @@
-<!-- NAUTILUS MAPPA2 v1.27 - mdisailor - 2026-12-14 - v1.27 (14/12): tolto il sottotitolo 'Ultimo dato della stazione' (ridondante col titolo 'Punto stazione (dato vero)'); 'LivornoPorto# diretto' -> 'LivornoPorto#'; '(dato +0.2)' -> '(scarto +0.2)' nel popup delle stazioni manuali (la 1.26 non e' mai esistita: un file consegnato col nome v126 conteneva ancora la 1.25). v1.25 (14/12): testi del popup delle stazioni manuali piu' brevi e tecnici ('Lettura ultimo dato', senza VECCHIO; 'Mappa: dato recente, modello AROME delle HH:MM'; 'Mappa: lettura'); tolto VECCHIA/VECCHIO anche dall'etichetta di Livorno. v1.24 (24/11): punti delle stazioni manuali: sottotitolo del popup solo 'Stazione manuale'; il numero segue il tasto Nodi; il punto di Capraia# non si nasconde piu' sotto il cerchio della zona (freccia spostata di lato con un filo). v1.23 (19/11): zona Livorno alle coordinate nuove 43.549682, 10.292348. v1.22 (19/11): nomi delle stazioni manuali con il # (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#), niente piu' riferimento al sito d'origine; punto LivornoPorto# alle coordinate nuove 43.549682, 10.292348. v1.21 (18/11): PUNTI DELLE STAZIONI MANUALI (Capraiameteo, Rosignanometeo, Golfo Aranci) con freccia, numero e popup che scrive l'ora del dato e i modelli di quell'ora (action=manual_now). v1.20 (13/11): IL VALORE DI LIVORNO LO DECIDE IL MOTORE (action=livorno_now): lettura vera di Livornometeo se recente, altrimenti la media tra la stima da Windfinder (con tetto) e AROME, altrimenti AROME, mai OM; fonte, eta' dall'orario di osservazione e componenti della media nel popup; AROME in azzurro; il vecchio calcolo resta come ripiego. Motivo: il 13/11 mappa2 e index mostravano 32 e 13 kn per lo stesso istante (campione di 2 ore prima e OM di ripiego scritto STIMA). Su base v1.19 | v1.19: CORREZIONE PROVVISORIA del fattore di Livorno: tetto sulla velocita' (lmFactorForDir(dir, kn): stima = min(kn x fattore_direzione, 3.3 + 1.08 x kn), mai piu' della vecchia). Motivo: il 13/11 la stima era 53 kn (x2.2 a 240 gradi, Windfinder 24 kn) contro i 25 di Livornometeo, il 12/11 30.7 contro 10.4. Su base v1.18 -->
+<!-- NAUTILUS MAPPA2 v1.28 - mdisailor - 2026-12-14 - v1.28 (14/12): popup stazioni manuali: 'Modelli: non ancora disponibili' (dato < 60 min: record orario dei modelli non ancora scritto) o 'Modelli: non disponibili' al posto di 'Modelli dell'ora del dato non salvati'; 'Mappa: lettura' -> 'Mappa: dato reale'; tolto 'diretto' dai 3 suffissi nome di Livorno. v1.27 (14/12): tolto il sottotitolo 'Ultimo dato della stazione' (ridondante col titolo 'Punto stazione (dato vero)'); 'LivornoPorto# diretto' -> 'LivornoPorto#'; '(dato +0.2)' -> '(scarto +0.2)' nel popup delle stazioni manuali (la 1.26 non e' mai esistita: un file consegnato col nome v126 conteneva ancora la 1.25). v1.25 (14/12): testi del popup delle stazioni manuali piu' brevi e tecnici ('Lettura ultimo dato', senza VECCHIO; 'Mappa: dato recente, modello AROME delle HH:MM'; 'Mappa: lettura'); tolto VECCHIA/VECCHIO anche dall'etichetta di Livorno. v1.24 (24/11): punti delle stazioni manuali: sottotitolo del popup solo 'Stazione manuale'; il numero segue il tasto Nodi; il punto di Capraia# non si nasconde piu' sotto il cerchio della zona (freccia spostata di lato con un filo). v1.23 (19/11): zona Livorno alle coordinate nuove 43.549682, 10.292348. v1.22 (19/11): nomi delle stazioni manuali con il # (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#), niente piu' riferimento al sito d'origine; punto LivornoPorto# alle coordinate nuove 43.549682, 10.292348. v1.21 (18/11): PUNTI DELLE STAZIONI MANUALI (Capraiameteo, Rosignanometeo, Golfo Aranci) con freccia, numero e popup che scrive l'ora del dato e i modelli di quell'ora (action=manual_now). v1.20 (13/11): IL VALORE DI LIVORNO LO DECIDE IL MOTORE (action=livorno_now): lettura vera di Livornometeo se recente, altrimenti la media tra la stima da Windfinder (con tetto) e AROME, altrimenti AROME, mai OM; fonte, eta' dall'orario di osservazione e componenti della media nel popup; AROME in azzurro; il vecchio calcolo resta come ripiego. Motivo: il 13/11 mappa2 e index mostravano 32 e 13 kn per lo stesso istante (campione di 2 ore prima e OM di ripiego scritto STIMA). Su base v1.19 | v1.19: CORREZIONE PROVVISORIA del fattore di Livorno: tetto sulla velocita' (lmFactorForDir(dir, kn): stima = min(kn x fattore_direzione, 3.3 + 1.08 x kn), mai piu' della vecchia). Motivo: il 13/11 la stima era 53 kn (x2.2 a 240 gradi, Windfinder 24 kn) contro i 25 di Livornometeo, il 12/11 30.7 contro 10.4. Su base v1.18 -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#020e1c">
-<title>NAUTILUS Mappa2 Vento v1.27</title>
+<title>NAUTILUS Mappa2 Vento v1.28</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -241,7 +241,7 @@ body{display:flex;flex-direction:column;font-family:'DM Mono',monospace;color:va
 <nav id="nav">
   <div style="display:flex;align-items:baseline;gap:10px">
     <div id="nav-logo">NAUTI<span>LUS</span></div>
-    <span id="nav-ver">mappa2 v1.27</span>
+    <span id="nav-ver">mappa2 v1.28</span>
     <span id="nav-zoom" style="font-size:0.5rem;color:#00f0ff;margin-left:8px;letter-spacing:0.05em">z--</span>
     <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);letter-spacing:0.06em">by mdisailor</span>
   </div>
@@ -304,11 +304,11 @@ body{display:flex;flex-direction:column;font-family:'DM Mono',monospace;color:va
   </div>
 </div>
 
-<div id="footer">NAUTILUS MAPPA2 v1.27 -- by mdisailor -- Open-Meteo + OpenSeaMap</div>
+<div id="footer">NAUTILUS MAPPA2 v1.28 -- by mdisailor -- Open-Meteo + OpenSeaMap</div>
 
 <script>
 'use strict';
-// NAUTILUS MAPPA2 v1.27
+// NAUTILUS MAPPA2 v1.28
 
 var ENGINE_URL = '/api/engine';
 
@@ -2400,11 +2400,11 @@ function mnPopupHtml(st) {
     var om = m.om ? ('OM <b>' + m.om.kn + '</b> kn da ' + m.om.dir + '&deg;' + (m.diff_om_kn != null ? ' (scarto ' + (m.diff_om_kn >= 0 ? '+' : '') + m.diff_om_kn + ')' : '')) : 'OM n.d.';
     var ar = m.arome ? ('AROME <b>' + m.arome.kn + '</b> kn da ' + m.arome.dir + '&deg;' + (m.diff_arome_kn != null ? ' (scarto ' + (m.diff_arome_kn >= 0 ? '+' : '') + m.diff_arome_kn + ')' : '')) : 'AROME n.d.';
     h += '<div style="color:#bbb;' + sty + '">Modelli delle ' + mnHourLocal(m.ora) + ' (a ' + m.distanza_min + ' min dal dato)</div><div style="color:#ddd;font-size:0.62rem">' + ar + '</div><div style="color:#ddd;font-size:0.62rem">' + om + '</div>';
-  } else if (d) h += '<div style="color:#888;' + sty + '">Modelli dell\'ora del dato non salvati</div>';
+  } else if (d) h += '<div style="color:#888;' + sty + '">' + (d.eta_min < 60 ? 'Modelli: non ancora disponibili' : 'Modelli: non disponibili') + '</div>';
   // 2026-12-14 (v1.25): nota breve e tecnica. Prima: 'Sulla mappa: ultimo dato di 2 h fa: troppo vecchio, si mostra il modello AROME delle 10:00' (l'eta' del dato e' gia' nella riga della lettura)
   // e 'Sulla mappa: il dato vero (dato di 12 min fa)' (idem). Ora: 'Mappa: dato recente, modello AROME delle 10:00' oppure 'Mappa: lettura'. Il nome del modello e' quello in uso in quel momento.
   if (st.valore && st.valore.tipo === 'modello') h += '<div style="color:' + KNOTS_COLOR_MODEL + ';font-size:0.58rem;margin-top:5px">Mappa: dato recente, modello ' + (st.modello_adesso ? lnEsc(String(st.modello_adesso.fonte).toUpperCase()) + ' delle ' + mnHourLocal(st.modello_adesso.ora) : '') + '</div>';
-  else if (st.valore) h += '<div style="color:#fff;font-size:0.58rem;margin-top:5px">Mappa: lettura</div>';
+  else if (st.valore) h += '<div style="color:#fff;font-size:0.58rem;margin-top:5px">Mappa: dato reale</div>';
   return h + '</div>';
 }
 async function updateManualMarkers(force) {
@@ -2497,7 +2497,7 @@ MNW_LIVE.forEach(function(st) {
                   dir2 = lmOv2.direction;
                   dw2 = lmOv2.delta;  // 2026-10-20: scarto e orario della lettura LivornoPorto#, non di Windfinder
                   dt2 = new Date(lmOv2.ts).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-                  mkNameSuffix2 = ' <span style="font-size:0.55rem;color:#22cc66;font-weight:normal">(LivornoPorto# diretto, ' + lmOv2.ageMin + 'min fa)</span>';
+                  mkNameSuffix2 = ' <span style="font-size:0.55rem;color:#22cc66;font-weight:normal">(LivornoPorto#, ' + lmOv2.ageMin + 'min fa)</span>';
                 } else if (wkt2 !== null && wkt2 !== undefined) {
                   var lmF2 = lmFactorForDir(dir2, wkt2); // 2026-11-13: con il tetto sulla velocita' (wkt2 e' ancora il grezzo) // 2026-10-27: fattore per direzione, non piu' +4.2 fisso
                   lmExtra2 = lmEstimateExtra(wkt2, dir2, 'delle ' + lmHHMM(s2.ts)); // 2026-10-27: prima di sovrascrivere wkt2 col valore stimato
@@ -2555,7 +2555,7 @@ MNW_LIVE.forEach(function(st) {
             dw = lmOv.delta;
             dt = new Date(lmOv.ts).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
             lmAgeStr = lmOv.ageMin + 'min fa';
-            mkNameSuffix = ' <span style="font-size:0.55rem;color:#22cc66;font-weight:normal">(LivornoPorto# diretto, ' + lmOv.ageMin + 'min fa)</span>';
+            mkNameSuffix = ' <span style="font-size:0.55rem;color:#22cc66;font-weight:normal">(LivornoPorto#, ' + lmOv.ageMin + 'min fa)</span>';
           } else if (wkt !== null && wkt !== undefined) {
             var lmF1 = lmFactorForDir(dispDir, wkt); // 2026-11-13: con il tetto sulla velocita' (wkt e' ancora il grezzo) // 2026-10-27: fattore per direzione, non piu' +4.2 fisso
             lmExtra1 = lmEstimateExtra(wkt, dispDir, 'delle ' + lmHHMM(s.ts) + (s.age_min !== undefined ? ' (' + lmAgeText(s.age_min) + ' fa)' : '')); // prima di sovrascrivere wkt
@@ -2762,7 +2762,7 @@ function refreshMnwStation(sid, popupId, name) {
           wkt = lmOv4.speed;
           dispDirRm = lmOv4.direction;
           lmDtRm = lmOv4.ts;  // 2026-10-20: orario della lettura LivornoPorto#, non del refresh Windfinder
-          rmNameSuffix = ' <span style=\"font-size:0.55rem;color:#22cc66;font-weight:normal\">(LivornoPorto# diretto, ' + lmOv4.ageMin + 'min fa)</span>';
+          rmNameSuffix = ' <span style=\"font-size:0.55rem;color:#22cc66;font-weight:normal\">(LivornoPorto#, ' + lmOv4.ageMin + 'min fa)</span>';
         } else if (wkt !== null && wkt !== undefined) {
           var lmF4 = lmFactorForDir(dispDirRm, wkt); // 2026-11-13: con il tetto sulla velocita' (wkt e' ancora il grezzo) // 2026-10-27: fattore per direzione, non piu' +4.2 fisso
           lmExtraRm = lmEstimateExtra(wkt, dispDirRm, 'delle ' + lmHHMM(d.timestamp)); // prima di sovrascrivere wkt
@@ -2796,7 +2796,7 @@ function refreshMnwStation(sid, popupId, name) {
     });
 }
 
-// Fine script - NAUTILUS MAPPA2 v1.27 (segue markup HTML pannello osservazioni, non altro codice)
+// Fine script - NAUTILUS MAPPA2 v1.28 (segue markup HTML pannello osservazioni, non altro codice)
 </script>
 <!-- Pannello inserimento osservazione manuale -->
 <div id="obs-panel">
@@ -2836,4 +2836,4 @@ function refreshMnwStation(sid, popupId, name) {
 </body>
 </html>
 
-<!-- Fine codice - NAUTILUS MAPPA2 v1.27 -->
+<!-- Fine codice - NAUTILUS MAPPA2 v1.28 -->

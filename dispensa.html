@@ -1,0 +1,194 @@
+<!-- DISPENSA - dispensa.html - v1.0.0 - by mdisailor engine -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dispensa">
+<meta name="theme-color" content="#0f2a3d">
+<title>Dispensa v1.0.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.35 -apple-system,system-ui,sans-serif;background:#f3f5f7;color:#14232e;padding-bottom:70px}
+header{background:#0f2a3d;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;flex:1}
+header small{opacity:.7;font-size:12px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#1f6f9f;color:#fff}
+button.sec{background:#dfe7ec;color:#14232e}
+button.warn{background:#b3372b}
+button:active{opacity:.7}
+.box{background:#fff;margin:10px;padding:10px;border-radius:12px;box-shadow:0 1px 3px #0002}
+textarea,input,select{font:inherit;width:100%;padding:9px;border:1px solid #b8c4cc;border-radius:8px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:8px}
+.row>*{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 10px 4px}
+.chip{flex:none;padding:7px 12px;border-radius:16px;background:#dfe7ec;color:#14232e}
+.chip.on{background:#0f2a3d;color:#fff}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:14px 12px 4px;color:#4b5f6c}
+.it{background:#fff;margin:6px 10px;padding:10px;border-radius:12px;border-left:6px solid #9aa9b3;box-shadow:0 1px 2px #0002}
+.it.r{border-color:#c0392b}.it.o{border-color:#e67e22}.it.y{border-color:#e1b21d}.it.c{border-color:#d4a017;background:#fff9e8}
+.it b{font-size:17px}
+.meta{color:#4b5f6c;font-size:14px;margin-top:2px}
+.dub{color:#8a5a00;font-size:13px;margin-top:2px}
+.act{display:flex;gap:6px;margin-top:8px}
+.act button{flex:1;padding:9px 4px;font-size:15px}
+dialog{border:0;border-radius:14px;padding:14px;width:min(92vw,420px)}
+dialog::backdrop{background:#0008}
+label{display:block;font-size:13px;color:#4b5f6c;margin-top:8px}
+#msg{position:fixed;left:10px;right:10px;bottom:10px;background:#14232e;color:#fff;padding:12px;border-radius:12px;display:none;z-index:9}
+footer{text-align:center;color:#6b7c88;font-size:12px;margin:18px 0}
+</style>
+</head>
+<body>
+<header><h1>Dispensa <small id="who"></small></h1><button class="sec" id="bBrief">🔊 Leggi</button><button class="sec" id="bRef">↻</button></header>
+
+<div class="box">
+  <textarea id="txt" placeholder="Dettatura (microfono della tastiera): «latte, scade 22 dicembre, frigo»  oppure  «ho finito lo yogurt»"></textarea>
+  <div class="row"><button id="bAdd">＋ Aggiungi</button><button class="sec" id="bUse">− Ho usato</button></div>
+</div>
+
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+<div class="row" style="margin:10px"><button class="sec" id="bNew">+ Articolo a mano</button><button class="sec" id="bCfg">Posizioni</button></div>
+<footer>Dispensa v1.0.0 · <span id="ft"></span></footer>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+  <b id="dTitle">Articolo</b>
+  <label>Nome</label><input id="fNome">
+  <div class="row"><div><label>Quantità</label><input id="fQta" type="number" step="0.5" min="0.5"></div><div><label>Unità</label><input id="fUn" placeholder="pz"></div></div>
+  <label>Scadenza</label><input id="fScad" type="date">
+  <label>Posizione</label><select id="fPos"></select>
+  <div class="dub" id="fDub"></div>
+  <div class="row"><button type="button" class="sec" id="dNo">Annulla</button><button type="button" id="dOk">Salva</button></div>
+</form></dialog>
+
+<div id="msg"></div>
+
+<script>
+(function () {
+'use strict';
+var API = '/api/dispensa';
+var key = '';
+try { key = localStorage.getItem('dispensa_key') || ''; } catch (e) {}
+// chiave passata come #k=... al primo avvio: salvata e tolta dall'indirizzo
+var hm = location.hash.match(/k=([^&]+)/);
+if (hm) { key = decodeURIComponent(hm[1]); try { localStorage.setItem('dispensa_key', key); } catch (e) {} history.replaceState(null, '', location.pathname); }
+
+var S = { items: [], locs: [], today: '', filter: '' , editing: null};
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function msg(t, ms) { var m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msg.t); msg.t = setTimeout(function () { m.style.display = 'none'; }, ms || 3500); }
+
+function api(action, body) {
+  var opt = { cache: 'no-store', headers: { 'x-dispensa-key': key } };   // regola Nautilus: ogni fetch con cache no-store
+  if (body) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  return fetch(API + '?action=' + action, opt).then(function (r) {
+    return r.json().then(function (j) { if (r.status === 401) { askKey(); throw new Error('Chiave non valida'); } if (!j.ok) throw new Error(j.speak || j.error || 'Errore'); return j; });
+  });
+}
+function askKey() { var k = prompt('Chiave personale Dispensa:'); if (k) { key = k.trim(); try { localStorage.setItem('dispensa_key', key); } catch (e) {} load(); } }
+
+function dd(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+function fmtDate(s) { var d = new Date(s + 'T00:00:00Z'); return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+function rel(d) { return d < -1 ? 'scaduto da ' + (-d) + ' g' : d === -1 ? 'scaduto ieri' : d === 0 ? 'oggi' : d === 1 ? 'domani' : 'tra ' + d + ' g'; }
+
+function load() {
+  if (!key) return askKey();
+  api('list').then(function (j) {
+    S.items = j.items; S.locs = j.locations; S.today = j.today; $('who').textContent = j.user; $('ft').textContent = 'server v' + j.v;
+    render();
+  }).catch(function (e) { msg(e.message); });
+}
+
+function render() {
+  var ch = ['Tutti'].concat(S.locs).map(function (l, i) { return '<button class="chip' + ((i === 0 && !S.filter) || l === S.filter ? ' on' : '') + '" data-l="' + esc(i === 0 ? '' : l) + '">' + esc(l) + '</button>'; });
+  $('chips').innerHTML = ch.join('');
+  var vis = S.items.filter(function (x) { return !S.filter || x.posizione === S.filter; });
+  var groups = [['Da confermare', function (x) { return x.stato === 'confermare'; }, 'c'],
+    ['Scaduti', function (x) { return x.scadenza && dd(S.today, x.scadenza) < 0; }, 'r'],
+    ['Oggi e domani', function (x) { var d = x.scadenza && dd(S.today, x.scadenza); return d === 0 || d === 1; }, 'o'],
+    ['Entro 7 giorni', function (x) { var d = x.scadenza && dd(S.today, x.scadenza); return d >= 2 && d <= 7; }, 'y'],
+    ['Più avanti', function () { return true; }, '']];
+  var used = {}, html = '';
+  groups.forEach(function (g) {
+    var arr = vis.filter(function (x) { return !used[x.id] && g[1](x); });
+    arr.forEach(function (x) { used[x.id] = 1; });
+    if (!arr.length) return;
+    html += '<h2>' + g[0] + ' (' + arr.length + ')</h2>';
+    arr.forEach(function (x) {
+      var d = x.scadenza ? dd(S.today, x.scadenza) : null;
+      html += '<div class="it ' + (x.stato === 'confermare' ? 'c' : g[2]) + '"><b>' + esc(x.nome) + '</b> · ' + esc(x.qta) + ' ' + esc(x.unita) +
+        '<div class="meta">' + esc(x.posizione || 'posizione?') + ' · ' + (x.scadenza ? (x.stimata ? '~' : '') + fmtDate(x.scadenza) + ' (' + rel(d) + ')' : 'data?') + '</div>' +
+        (x.dubbio ? '<div class="dub">⚠ ' + esc(x.dubbio) + '</div>' : '') +
+        '<div class="act">' + (x.stato === 'confermare' ? '<button data-a="edit" data-id="' + x.id + '">Controlla</button>' : '<button class="sec" data-a="one" data-id="' + x.id + '">−1</button><button data-a="all" data-id="' + x.id + '">Usato</button><button class="sec" data-a="edit" data-id="' + x.id + '">✎</button>') +
+        '<button class="warn" data-a="del" data-id="' + x.id + '">✕</button></div></div>';
+    });
+  });
+  $('list').innerHTML = html || '<h2>Nessun articolo</h2>';
+}
+
+function find(id) { return S.items.filter(function (x) { return x.id === id; })[0]; }
+
+// scarico manuale: usa l'azione 'save' (quantità) o 'delete' (tutto)
+function useOne(it) {
+  if (it.qta <= 1) return useAll(it);
+  return api('save', { item: { id: it.id, qta: it.qta - 1 } }).then(load);
+}
+function useAll(it) { return api('delete', { id: it.id }).then(function () { msg(it.nome + ' scaricato'); load(); }); }
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('chip')) { S.filter = t.getAttribute('data-l'); return render(); }
+  var a = t.getAttribute('data-a'), id = t.getAttribute('data-id'), it = id && find(id);
+  if (a === 'one') useOne(it).catch(function (er) { msg(er.message); });
+  else if (a === 'all') useAll(it).catch(function (er) { msg(er.message); });
+  else if (a === 'edit') openDlg(it);
+  else if (a === 'del' && confirm('Eliminare ' + it.nome + '?')) api('delete', { id: id }).then(load).catch(function (er) { msg(er.message); });
+});
+
+function openDlg(it) {
+  S.editing = it || null;
+  $('dTitle').textContent = it ? 'Modifica' : 'Nuovo articolo';
+  $('fNome').value = it ? it.nome : ''; $('fQta').value = it ? it.qta : 1; $('fUn').value = it ? it.unita : 'pz';
+  $('fScad').value = it && it.scadenza ? it.scadenza : '';
+  $('fPos').innerHTML = '<option value="">—</option>' + S.locs.map(function (l) { return '<option' + (it && it.posizione === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('');
+  $('fDub').textContent = it && it.dubbio ? '⚠ ' + it.dubbio : '';
+  $('dlg').showModal();
+}
+$('dNo').onclick = function () { $('dlg').close(); };
+$('dOk').onclick = function () {
+  var item = { nome: $('fNome').value, qta: Number($('fQta').value) || 1, unita: $('fUn').value || 'pz', scadenza: $('fScad').value || null, posizione: $('fPos').value || null, stimata: false };
+  if (S.editing) item.id = S.editing.id;
+  api('save', { item: item }).then(function (j) { $('dlg').close(); if (j.item.stato === 'confermare') msg('Salvato, ma manca: ' + j.item.dubbio, 5000); load(); }).catch(function (e) { msg(e.message); });
+};
+$('bNew').onclick = function () { openDlg(null); };
+$('bCfg').onclick = function () {
+  var v = prompt('Posizioni, separate da virgola:', S.locs.join(', '));
+  if (v) api('config', { locations: v.split(',') }).then(load).catch(function (e) { msg(e.message); });
+};
+$('bRef').onclick = load;
+
+function send(action, btn) {
+  var text = $('txt').value.trim(); if (!text) return msg('Scrivi o detta qualcosa');
+  btn.disabled = true; msg('Elaboro…', 15000);
+  api(action, { text: text }).then(function (j) { $('txt').value = ''; msg(j.speak, 5000); load(); })
+    .catch(function (e) { msg(e.message, 6000); }).then(function () { btn.disabled = false; });
+}
+$('bAdd').onclick = function () { send('add', $('bAdd')); };
+$('bUse').onclick = function () { send('use', $('bUse')); };
+
+$('bBrief').onclick = function () {
+  fetch(API + '?action=brief&fmt=text', { cache: 'no-store', headers: { 'x-dispensa-key': key } }).then(function (r) { return r.text(); }).then(function (t) {
+    msg(t, 9000);
+    if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(t); u.lang = 'it-IT'; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  }).catch(function (e) { msg(e.message); });
+};
+
+load();
+})();
+</script>
+</body>
+</html>
+<!-- Fine codice - dispensa.html v1.0.0 -->

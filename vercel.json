@@ -3,6 +3,7 @@
   "functions": {
     "api/engine.js": { "maxDuration": 30 },
     "api/briefing.js": { "maxDuration": 30 },
-    "api/marine.js": { "maxDuration": 15 }
+    "api/marine.js": { "maxDuration": 15 },
+    "api/dispensa.js": { "maxDuration": 30 }
   }
 }

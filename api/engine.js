@@ -1,4 +1,4 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.74 - by mdisailor engine - v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.75 - by mdisailor engine - v2.14.75: PASSI 1-3 DEL CONTROLLO DEL 22/12 (punti 16-19, 21 del rapporto): predict legge Open-Meteo in UTC e con forecast_days=2 (da fine ottobre ogni orizzonte leggeva il modello un'ora dopo; +9 e +12 coincidevano nel pomeriggio); la rotazione del vento nel prompt usa le ultime 24 fotografie e non le piu' vecchie; il vento attuale ha un limite di 90 min (fonte e eta' nel record: current_wind_src, current_wind_age_h; engine_v in ogni previsione); le liste che si riscrivono (storico, archivio, campioni) non si riscrivono piu' dopo una lettura Redis fallita (kvGetList). v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
@@ -1087,6 +1087,23 @@ try { return JSON.parse(data.result); } catch(e) { return data.result; }
 } catch(e) { return null; }
 }
 
+// v2.14.75: lettura di una LISTA che poi si riscrive (unshift + kvSet). kvGet restituisce null sia per 'chiave assente' sia per
+// 'errore Redis': in quel caso la lista ripartiva da [] e la riscrittura cancellava l'archivio (da 500 a 1 elemento). Qui: chiave assente -> [];
+// errore -> array vuoto marcato __kvErr, che kvSet rifiuta di scrivere. Gli altri punti del codice non cambiano.
+async function kvGetList(key, restUrl, restToken) {
+var bad = function(){ var a = []; a.__kvErr = key; return a; };
+if (!restUrl || !restToken) return bad();
+try {
+var res = await fetch(restUrl, { method: 'POST', headers: { 'Authorization': 'Bearer ' + restToken, 'Content-Type': 'application/json' }, body: JSON.stringify(['GET', key]) });
+if (!res.ok) return bad();
+var data = await res.json();
+if (!data || data.error) return bad();
+if (data.result === null || data.result === undefined) return [];
+if (typeof data.result === 'object') return data.result;
+try { return JSON.parse(data.result); } catch(e) { return bad(); }
+} catch(e) { return bad(); }
+}
+
 // Batch GET: recupera N chiavi in una sola richiesta HTTP
 async function kvMGet(keys, restUrl, restToken) {
 if (!restUrl || !restToken || !keys.length) return keys.map(function(){ return null; });
@@ -1110,6 +1127,7 @@ try { return JSON.parse(r); } catch(e) { return r; }
 
 async function kvSet(key, value, ttlSeconds, restUrl, restToken) {
 if (!restUrl || !restToken) return false;
+if (value && value.__kvErr) { try { console.error('kvSet rifiutata (lettura Redis fallita prima):', key); } catch(e) {} return false; } // v2.14.75
 try {
 // Upstash REST API: POST to base URL with command array
 // Format: ["SET", "key", "value", "EX", "ttl"]
@@ -1218,7 +1236,7 @@ h24_wave: forecast.h24.wave_max
 await kvSet(key, record, 1209600, restUrl, restToken);
 }
 
-async function getWindHistory(zoneKey, restUrl, restToken, hours) {
+async function getWindHistory(zoneKey, restUrl, restToken, hours, withAge) {
 if (!restUrl || !restToken) return [];
 if (!hours) hours = 24;
 var now = new Date();
@@ -1261,7 +1279,7 @@ zone: zoneKey, hours_requested: hours, slots_expected: slots,
 slots_found: hcFound, ratio: hcRatio, ok: hcOk, checked_at: now.toISOString()
 }, 604800, restUrl, restToken); // 7 giorni, si autoaggiorna ad ogni chiamata
 } catch(hcErr) {}
-return results.map(function(r) { return r.snap; });
+return results.map(function(r) { if (withAge && r.snap && typeof r.snap === 'object') r.snap._h = r.h; return r.snap; }); // v2.14.75: _h = ore fa, solo per predict (limite di eta' del vento attuale)
 }
 
 function analyzeWindRotation(snapshots) {
@@ -3678,7 +3696,7 @@ if (action === 'shadow_report') {
     });
   });
   var shFmt = function(q) { return { n: q.n, mae_grezza: Math.round(q.e_raw / q.n * 100) / 100, mae_attuale: Math.round(q.e_att / q.n * 100) / 100, mae_nuova: Math.round(q.e_new / q.n * 100) / 100, bias_attuale: Math.round(q.b_att / q.n * 100) / 100, bias_nuova: Math.round(q.b_new / q.n * 100) / 100 }; };
-  var shOut = { ok: true, v: '2.14.74', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
+  var shOut = { ok: true, v: '2.14.75', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
   Object.keys(shAgg).forEach(function(k) { shOut.orizzonti[k] = shFmt(shAgg[k]); });
   if (req.query.zone !== '0') Object.keys(shByZone).forEach(function(k) { if (shByZone[k].n >= 3 && /\|h3$|\|h6$/.test(k)) shOut.zone[k] = shFmt(shByZone[k]); });
   return res.status(200).json(shOut);
@@ -3696,7 +3714,7 @@ if (action === 'scheda') {
       scSer.pressione.push(scPick(r, 'p_obs', 'p_om')); scSer.temperatura.push(scPick(r, 't_real', 't_om'));
     });
     var scGroups = Object.keys(WB_GROUPS).filter(function(k) { return WB_GROUPS[k].zones.indexOf(scZone) >= 0; }).map(function(k) { return { gruppo: k, nome: WB_GROUPS[k].name, zone: WB_GROUPS[k].zones.map(function(zk) { return { zona: zk, nome: ZONES[zk] ? ZONES[zk].name : zk }; }) }; });
-    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.74', scheda: scOut, serie: scSer, gruppi: scGroups });
+    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.75', scheda: scOut, serie: scSer, gruppi: scGroups });
   } catch (eSc) { return res.status(500).json({ ok: false, error: String(eSc.message || eSc) }); }
 }
 if (action === 'wind_bot') {
@@ -3820,7 +3838,7 @@ var activeZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled
 var romeParts2 = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
     var rp2 = {}; romeParts2.forEach(function(p) { rp2[p.type] = p.value; });
     var romeNow = rp2.year + '-' + rp2.month + '-' + rp2.day + 'T' + rp2.hour + ':' + rp2.minute;
-    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.74', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
+    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.75', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
 }
 
 // /api/engine?action=cron - called by cron-job.org every hour for all zones
@@ -4061,7 +4079,7 @@ if (action === 'station_refresh') {
     // Salva in Redis (prepend, max 100 campioni) -- stesso formato di scrape_web
     if (kvUrl) {
       var srKey = 'bias_samples:' + srStation;
-      var srExisting = await kvGet(srKey, kvUrl, kvToken);
+      var srExisting = await kvGetList(srKey, kvUrl, kvToken);
       var srList = Array.isArray(srExisting) ? srExisting : [];
       srList.unshift(srSample);
       if (srList.length > 100) srList.length = 100;
@@ -4296,7 +4314,7 @@ if (action === 'scrape_cfr') {
         delta_arome: scfArome.wind_kt !== null ? { wind_kt: Math.round((scfData.wind_kt - scfArome.wind_kt) * 10) / 10, dir_station: scfData.dir_deg, dir_arome: scfArome.direction } : null
       };
       var scfKey2 = 'bias_samples:' + st.id;
-      return kvGet(scfKey2, kvUrl, kvToken).then(function(existing) {
+      return kvGetList(scfKey2, kvUrl, kvToken).then(function(existing) {
         var list = Array.isArray(existing) ? existing : [];
         list.unshift(scfSample);
         if (list.length > 100) list.length = 100;
@@ -4312,7 +4330,7 @@ if (action === 'scrape_cfr') {
         // gratuito (500K/mese). Salta se l'ultimo campione archiviato ha meno
         // di 50 minuti.
         var scfBaKey = 'bias_archive:' + st.id;
-        kvGet(scfBaKey, kvUrl, kvToken).then(function(baExisting){
+        kvGetList(scfBaKey, kvUrl, kvToken).then(function(baExisting){
           var baList = Array.isArray(baExisting) ? baExisting : [];
           if (baList.length > 0 && baList[0] && baList[0].ts &&
               (Date.now() - new Date(baList[0].ts).getTime()) < 50 * 60000) {
@@ -4507,7 +4525,7 @@ if (action === 'scrape_web') {
         };
         // Salva in Redis
         var swKey = 'bias_samples:' + swSt.id;
-        var swExisting = await kvGet(swKey, kvUrl, kvToken);
+        var swExisting = await kvGetList(swKey, kvUrl, kvToken);
         var swList = Array.isArray(swExisting) ? swExisting : [];
         swList.unshift(swSample);
         if (swList.length > 100) swList.length = 100;
@@ -4519,7 +4537,7 @@ if (action === 'scrape_web') {
         // nota estesa in scrape_cfr sul motivo (quota comandi Redis).
         try {
           var swBaKey = 'bias_archive:' + swSt.id;
-          var swBaExisting = await kvGet(swBaKey, kvUrl, kvToken);
+          var swBaExisting = await kvGetList(swBaKey, kvUrl, kvToken);
           var swBaList = Array.isArray(swBaExisting) ? swBaExisting : [];
           var swBaTooRecent = swBaList.length > 0 && swBaList[0] && swBaList[0].ts &&
             (Date.now() - new Date(swBaList[0].ts).getTime()) < 50 * 60000;
@@ -4663,7 +4681,7 @@ if (action === 'scrape_web2') {
           delta_arome: swKn !== null ? { wind_kt: swArome.wind_kt !== null ? Math.round((swKn - swArome.wind_kt) * 10) / 10 : null } : null
         };
         var swKey = 'bias_samples:' + swSt.id;
-        var swExisting = await kvGet(swKey, kvUrl, kvToken);
+        var swExisting = await kvGetList(swKey, kvUrl, kvToken);
         var swList = Array.isArray(swExisting) ? swExisting : [];
         // Anti-duplicato: se la stazione ha obs_time e coincide con l'ultimo campione salvato, e' la stessa osservazione gia' registrata - non duplicare
         var swIsDuplicate = swStation.obs_time && swList.length > 0 && swList[0].station && swList[0].station.obs_time === swStation.obs_time;
@@ -4684,7 +4702,7 @@ if (action === 'scrape_web2') {
         // Rallentato a ~1/ora (stesso giorno) -- vedi nota estesa in scrape_cfr.
         try {
           var sw2BaKey = 'bias_archive:' + swSt.id;
-          var sw2BaExisting = await kvGet(sw2BaKey, kvUrl, kvToken);
+          var sw2BaExisting = await kvGetList(sw2BaKey, kvUrl, kvToken);
           var sw2BaList = Array.isArray(sw2BaExisting) ? sw2BaExisting : [];
           var sw2BaTooRecent = sw2BaList.length > 0 && sw2BaList[0] && sw2BaList[0].ts &&
             (Date.now() - new Date(sw2BaList[0].ts).getTime()) < 50 * 60000;
@@ -4941,7 +4959,7 @@ if (action === 'livornometeo_submit') {
       delta_arome: lsArome.wind_kt !== null ? { wind_kt: Math.round((lsSpeed - lsArome.wind_kt) * 10) / 10 } : null
     };
     var lsKey = 'bias_samples:livornometeo_porto';
-    var lsExisting = await kvGet(lsKey, kvUrl, kvToken);
+    var lsExisting = await kvGetList(lsKey, kvUrl, kvToken);
     var lsList = Array.isArray(lsExisting) ? lsExisting : [];
     lsList.unshift(lsSample);
     if (lsList.length > 100) lsList.length = 100;
@@ -4949,7 +4967,7 @@ if (action === 'livornometeo_submit') {
     // Archivio persistente -- nessun throttle (a differenza dei cron ogni 30
     // min): qui i campioni sono manuali e rari, ogni invio e' prezioso.
     var lsBaKey = 'bias_archive:livornometeo_porto';
-    var lsBaExisting = await kvGet(lsBaKey, kvUrl, kvToken);
+    var lsBaExisting = await kvGetList(lsBaKey, kvUrl, kvToken);
     var lsBaList = Array.isArray(lsBaExisting) ? lsBaExisting : [];
     lsBaList.unshift(lsSample);
     if (lsBaList.length > 3000) lsBaList.length = 3000;
@@ -5021,7 +5039,7 @@ if (action === 'manual_submit') {
       pt: { lat: MS_LAT, lon: MS_LON }  // 2026-10-22: punto usato per OM/AROME, per sapere a cosa si riferiscono le regole
     };
     var msKey = 'bias_samples:' + msStationId;
-    var msExisting = await kvGet(msKey, kvUrl, kvToken);
+    var msExisting = await kvGetList(msKey, kvUrl, kvToken);
     var msList = Array.isArray(msExisting) ? msExisting : [];
     msList.unshift(msSample);
     if (msList.length > 100) msList.length = 100;
@@ -5029,7 +5047,7 @@ if (action === 'manual_submit') {
     // Archivio persistente -- nessun throttle (a differenza dei cron ogni 30
     // min): qui i campioni sono manuali e rari, ogni invio e' prezioso.
     var msBaKey = 'bias_archive:' + msStationId;
-    var msBaExisting = await kvGet(msBaKey, kvUrl, kvToken);
+    var msBaExisting = await kvGetList(msBaKey, kvUrl, kvToken);
     var msBaList = Array.isArray(msBaExisting) ? msBaExisting : [];
     msBaList.unshift(msSample);
     if (msBaList.length > 3000) msBaList.length = 3000;
@@ -6489,7 +6507,7 @@ if (action === 'situazione') {
 
     var isFast = req.query.fast === '1';
     var snapsSit = await getWindHistory(zoneKey, kvUrl, kvToken, 48);
-    var rotSit = analyzeWindRotation(snapsSit.slice(0, 24)); // biasSit rimosso (audit A1)
+    var rotSit = analyzeWindRotation(snapsSit.slice(-24)); // biasSit rimosso (audit A1)
     var currentSit = snapsSit[snapsSit.length - 1] || null;
     if (!currentSit) return res.status(500).json({ error: 'Nessun dato disponibile per la zona' });
 
@@ -6746,7 +6764,7 @@ if (action === 'situazione') {
         forecast_h9: sitExtractWind(sitText, '9'),
         forecast_h12: sitExtractWind(sitText, '12')
       };
-      var phListSit = await kvGet('predict_history:' + zoneKey, kvUrl, kvToken) || [];
+      var phListSit = await kvGetList('predict_history:' + zoneKey, kvUrl, kvToken) || [];
       phListSit = Array.isArray(phListSit) ? phListSit : [];
       phListSit.unshift(sitPredRecord);
       // fix 2026-07-11 (audit C5): cap per-source (30+30), come in action=predict
@@ -6779,12 +6797,13 @@ if (action === 'predict') {
     if (!anthropicKey) return res.status(500).json({ error: 'ANTHROPIC_KEY non configurata' });
 
     // Get last 14 days of snapshots
-    var snapshots14 = await getWindHistory(zoneKey, kvUrl, kvToken, req.query.fast === '1' ? 48 : 336);
+    var snapshots14 = await getWindHistory(zoneKey, kvUrl, kvToken, req.query.fast === '1' ? 48 : 336, true);
     // Per zone con dati reali CFR, usa solo quelli per l'analisi storica
     // fix 2026-07-11 (audit A5): il filtro obs_source==='cfr' includeva anche
     // snapshot col vento OM nei campi principali (marcati 'cfr' per errore di
     // merge). Ora usa la provenienza per campo, e recupera il valore reale dai
     // campi dedicati wind_*_cfr quando i campi principali contengono OM.
+    var snapshotsAll14 = snapshots14; // v2.14.75: copia prima del filtro CFR (per il vento attuale se la stazione tace)
     var cfrSnaps14 = snapshots14.filter(function(s){
       return s.wind_source === 'cfr' || s.obs_source === 'cfr' || s.wind_speed_cfr != null;
     }).map(function(s){
@@ -6830,11 +6849,12 @@ if (action === 'predict') {
     }
 
     // Fetch OM forecast H+3 H+6 H+12 bias-corretti
+    // v2.14.75: timezone=UTC e forecast_days=2. Prima 'Europe/Rome' con gli orari letti come +02:00 fisso: da fine ottobre (ora solare, +01:00) ogni orizzonte leggeva il modello un'ora dopo; e con un solo giorno, nel pomeriggio +9 e +12 si fermavano alle 23 e coincidevano.
     var omForecastHours = {};
     try {
       var omFcUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + zoneObj.lat +
         '&longitude=' + zoneObj.lon +
-        '&hourly=windspeed_10m,winddirection_10m,windgusts_10m&wind_speed_unit=kn&timezone=Europe%2FRome&forecast_days=1';
+        '&hourly=windspeed_10m,winddirection_10m,windgusts_10m&wind_speed_unit=kn&timezone=UTC&forecast_days=2';
       var omFcJ = await fetch(omFcUrl).then(function(r){ return r.json(); });
       if (omFcJ && omFcJ.hourly) {
         var omTimes = omFcJ.hourly.time; // formato "2026-05-22T15:00"
@@ -6843,7 +6863,7 @@ if (action === 'predict') {
           var targetMs = nowMs + th * 3600000;
           var bestIdx = 0, bestDiff = Infinity;
           for (var ti = 0; ti < omTimes.length; ti++) {
-            var tMs = new Date(omTimes[ti] + ':00+02:00').getTime(); // Rome timezone
+            var tMs = new Date(omTimes[ti] + ':00Z').getTime(); // v2.14.75: orari UTC
             var diff2 = Math.abs(tMs - targetMs);
             if (diff2 < bestDiff) { bestDiff = diff2; bestIdx = ti; }
           }
@@ -6857,8 +6877,19 @@ if (action === 'predict') {
       }
     } catch(omFcErr) { /* silenzioso */ }
 
-    var rotation = analyzeWindRotation(snapshots14.slice(0, 24));
+    var rotation = analyzeWindRotation(snapshots14.slice(-24));
     var currentSnap = snapshots14[snapshots14.length - 1] || null;
+    // v2.14.75: limite di eta' al vento attuale (90 min). Se la stazione CFR tace, l'ultima lettura poteva avere giorni e finiva nel prompt e in
+    // current_wind come 'vento attuale'. Ora: se e' piu' vecchia di 90 min si usa l'ultimo campione della zona (modello, dichiarato in
+    // current_wind_src); se anche quello e' vecchio, current_wind resta vuoto (la previsione ombra allora non si calcola).
+    var curAgeH = (currentSnap && currentSnap._h != null) ? currentSnap._h : null;
+    var curWindSrc = (snapshots14 !== snapshotsAll14) ? 'stazione' : 'zona';
+    var curWindStale = false;
+    if (currentSnap && curAgeH !== null && curAgeH > 1.5) {
+      var altSnap = snapshotsAll14[snapshotsAll14.length - 1] || null;
+      if (altSnap && altSnap._h != null && altSnap._h <= 1.5) { currentSnap = altSnap; curAgeH = altSnap._h; curWindSrc = 'modello'; }
+      else curWindStale = true;
+    }
 
     // Build statistical summary of historical data
     var validSnaps = snapshots14.filter(function(s) {
@@ -7140,7 +7171,10 @@ if (action === 'predict') {
       generated_at: now3.toISOString(),
       zone: zoneKey,
       prediction_text: aiText,
-      current_wind: currentSnap ? currentSnap.wind_speed : null,
+      current_wind: (currentSnap && !curWindStale) ? currentSnap.wind_speed : null,
+      current_wind_src: curWindStale ? 'vecchio' : curWindSrc,
+      current_wind_age_h: curAgeH,
+      engine_v: '2.14.75',
       current_wind_dir: currentSnap ? currentSnap.wind_dir : null,
       current_pressure: currentSnap ? currentSnap.pressure : null,
       current_wave: currentSnap ? currentSnap.wave_height : null,
@@ -7217,7 +7251,7 @@ if (action === 'predict') {
       // invece di caricare lo storico intero). 3 giorni di vita: se la zona smette di produrre, sparisce da sola.
       try { await kvSet('predict_last:' + zoneKey, { ts: predRecord.generated_at, slot: predRecord.slot, model_used: predRecord.model_used || null, ai_fallback: predRecord.ai_fallback === true }, 259200, kvUrl, kvToken); } catch (eL) { console.error('predict_last:', eL.message); }
       // Salva anche in lista unificata predict_history:zona
-      var phList = await kvGet('predict_history:' + zoneKey, kvUrl, kvToken) || [];
+      var phList = await kvGetList('predict_history:' + zoneKey, kvUrl, kvToken) || [];
       phList = Array.isArray(phList) ? phList : [];
       phList.unshift(Object.assign({}, predRecord, { source: 'predict' }));
       // fix 2026-07-11 (audit C5): cap per-source (30+30), non globale — prima
@@ -7235,7 +7269,7 @@ if (action === 'predict') {
       // sopra -- solo una seconda scrittura, solo le previsioni vere (non situazione).
       try {
         var paKey = 'predict_archive:' + zoneKey;
-        var paExisting = await kvGet(paKey, kvUrl, kvToken);
+        var paExisting = await kvGetList(paKey, kvUrl, kvToken);
         var paList = Array.isArray(paExisting) ? paExisting : [];
         paList.unshift(Object.assign({}, predRecord, { source: 'predict' }));
         if (paList.length > 1000) paList.length = 1000;
@@ -8148,7 +8182,7 @@ if (action === 'scrape_stations') {
           } : null
         };
         var bsKey = 'bias_samples:' + bsSt.id;
-        var bsExisting = await kvGet(bsKey, kvUrl, kvToken);
+        var bsExisting = await kvGetList(bsKey, kvUrl, kvToken);
         var bsList = Array.isArray(bsExisting) ? bsExisting : [];
         bsList.unshift(bsSample);
         if (bsList.length > 100) bsList.length = 100;
@@ -8164,7 +8198,7 @@ if (action === 'scrape_stations') {
         // scrittura raddoppiata su ogni ciclo).
         try {
           var baKey = 'bias_archive:' + bsSt.id;
-          var baExisting = await kvGet(baKey, kvUrl, kvToken);
+          var baExisting = await kvGetList(baKey, kvUrl, kvToken);
           var baList = Array.isArray(baExisting) ? baExisting : [];
           var baTooRecent = baList.length > 0 && baList[0] && baList[0].ts &&
             (Date.now() - new Date(baList[0].ts).getTime()) < 50 * 60000;
@@ -8756,7 +8790,7 @@ if (action === 'obs_save') {
       om: oOm
     };
     // Salva in lista globale obs_manual (max 200 osservazioni totali)
-    var oList = await kvGet('obs_manual', kvUrl, kvToken);
+    var oList = await kvGetList('obs_manual', kvUrl, kvToken);
     if (!Array.isArray(oList)) oList = [];
     oList.unshift(oSample);
     if (oList.length > 200) oList.length = 200;
@@ -8853,7 +8887,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.74 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.75 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };
@@ -8984,4 +9018,4 @@ async function runLammaBiasCron(kvUrl, kvToken) {
 
 
 
-// Fine codice - NAUTILUS ENGINE v2.14.74
+// Fine codice - NAUTILUS ENGINE v2.14.75

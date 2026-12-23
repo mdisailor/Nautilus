@@ -1,4 +1,4 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.77 - by mdisailor engine - v2.14.77: 'mdi' SPENTA (kOk accetta solo NAUTILUS_KEY; le pagine non la usano piu': grid_rules_get e stations_snapshot sono pubbliche); cron_lamma senza segreto ora chiuso (punto 12). v2.14.76: PASSO 4 DEL CONTROLLO (accessi; punti 1, 3-11, 13-15 e 8-9 del bot): nuova chiave NAUTILUS_KEY (k= o Authorization: Bearer) e CRON_SECRET a tempo costante; 'mdi' ancora accettata nei vecchi punti (LEGACY, si spegne in v2.14.77); predict e situazione con AI: una per zona ogni 60 min senza chiave; export una ogni 10 min; predict_debug, verify e mnw_history_test solo con chiave; obs_save limitata e testo ripulito; zone POST non salva piu' i dati del client; station_refresh: il limite di 60 s ora scade; windfinder_raw_check senza url= libero; cron, cron_snap, backfill chiusi se CRON_SECRET manca; zone=constructor non passa piu'; bot: solo chat private, sconosciuti limitati. v2.14.75: PASSI 1-3 DEL CONTROLLO DEL 22/12 (punti 16-19, 21 del rapporto): predict legge Open-Meteo in UTC e con forecast_days=2 (da fine ottobre ogni orizzonte leggeva il modello un'ora dopo; +9 e +12 coincidevano nel pomeriggio); la rotazione del vento nel prompt usa le ultime 24 fotografie e non le piu' vecchie; il vento attuale ha un limite di 90 min (fonte e eta' nel record: current_wind_src, current_wind_age_h; engine_v in ogni previsione); le liste che si riscrivono (storico, archivio, campioni) non si riscrivono piu' dopo una lettura Redis fallita (kvGetList). v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.78 - by mdisailor engine - v2.14.78: (23/12) 'Aggiorna previsione' della pagina: predict accetta manual=1, il record porta manual:true e NON entra nel bias, nello shadow, nell'archivio ne' in predict_last (prima ogni pressione fuori orario aggiungeva un record allo storico con Sonnet). Risposte 500 senza e.message se non c'e' la chiave (errOut). v2.14.77: 'mdi' SPENTA (kOk accetta solo NAUTILUS_KEY; le pagine non la usano piu': grid_rules_get e stations_snapshot sono pubbliche); cron_lamma senza segreto ora chiuso (punto 12). v2.14.76: PASSO 4 DEL CONTROLLO (accessi; punti 1, 3-11, 13-15 e 8-9 del bot): nuova chiave NAUTILUS_KEY (k= o Authorization: Bearer) e CRON_SECRET a tempo costante; 'mdi' ancora accettata nei vecchi punti (LEGACY, si spegne in v2.14.77); predict e situazione con AI: una per zona ogni 60 min senza chiave; export una ogni 10 min; predict_debug, verify e mnw_history_test solo con chiave; obs_save limitata e testo ripulito; zone POST non salva piu' i dati del client; station_refresh: il limite di 60 s ora scade; windfinder_raw_check senza url= libero; cron, cron_snap, backfill chiusi se CRON_SECRET manca; zone=constructor non passa piu'; bot: solo chat private, sconosciuti limitati. v2.14.75: PASSI 1-3 DEL CONTROLLO DEL 22/12 (punti 16-19, 21 del rapporto): predict legge Open-Meteo in UTC e con forecast_days=2 (da fine ottobre ogni orizzonte leggeva il modello un'ora dopo; +9 e +12 coincidevano nel pomeriggio); la rotazione del vento nel prompt usa le ultime 24 fotografie e non le piu' vecchie; il vento attuale ha un limite di 90 min (fonte e eta' nel record: current_wind_src, current_wind_age_h; engine_v in ogni previsione); le liste che si riscrivono (storico, archivio, campioni) non si riscrivono piu' dopo una lettura Redis fallita (kvGetList). v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
@@ -30,6 +30,12 @@ function kOk(k) {
   return !!nk && safeEq(k, nk);
 }
 // Accesso di amministrazione SENZA 'mdi': chiave nuova (k= o Authorization: Bearer) oppure CRON_SECRET. Per le azioni nuove o ristrette in v2.14.76.
+// v2.14.78 (punto 'e.message' del controllo): le risposte 500 mostravano il messaggio interno dell'errore a chiunque (percorsi, nomi di chiavi, testo delle librerie).
+// Ora il messaggio completo lo vede solo chi ha NAUTILUS_KEY o CRON_SECRET; gli altri leggono 'errore interno'. Il testo resta sempre nei log di Vercel.
+function errOut(e, req) {
+  try { console.error('errore 500:', e && e.stack ? e.stack : e); } catch (x) {}
+  return adminStrict(req) ? String((e && e.message) || e) : 'errore interno';
+}
 function adminStrict(req) {
   var nk = process.env.NAUTILUS_KEY || '', cs = process.env.CRON_SECRET || '';
   var k = String((req.query && req.query.k) || ''), auth = String((req.headers && req.headers['authorization']) || '');
@@ -3733,7 +3739,7 @@ if (action === 'shadow_report') {
   var shLists = await Promise.all(shZones.map(function(k) { return kvGet('predict_history:' + k, kvUrl, kvToken); }));
   shZones.forEach(function(zk, zi) {
     (Array.isArray(shLists[zi]) ? shLists[zi] : []).forEach(function(it) {
-      if (!it || it.source === 'situazione') return;
+      if (!it || it.source === 'situazione' || it.manual) return; // v2.14.78: i manuali fuori dallo shadow
       ['1', '3', '6', '9', '12'].forEach(function(h) {
         var a = it['actual_' + h + 'h'], nw = it['forecast_h' + h + '_new'], cur = it['forecast_h' + h];
         var raw = (it['forecast_h' + h + '_raw'] !== undefined && it['forecast_h' + h + '_raw'] !== null) ? it['forecast_h' + h + '_raw'] : cur;
@@ -3745,7 +3751,7 @@ if (action === 'shadow_report') {
     });
   });
   var shFmt = function(q) { return { n: q.n, mae_grezza: Math.round(q.e_raw / q.n * 100) / 100, mae_attuale: Math.round(q.e_att / q.n * 100) / 100, mae_nuova: Math.round(q.e_new / q.n * 100) / 100, bias_attuale: Math.round(q.b_att / q.n * 100) / 100, bias_nuova: Math.round(q.b_new / q.n * 100) / 100 }; };
-  var shOut = { ok: true, v: '2.14.77', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
+  var shOut = { ok: true, v: '2.14.78', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
   Object.keys(shAgg).forEach(function(k) { shOut.orizzonti[k] = shFmt(shAgg[k]); });
   if (req.query.zone !== '0') Object.keys(shByZone).forEach(function(k) { if (shByZone[k].n >= 3 && /\|h3$|\|h6$/.test(k)) shOut.zone[k] = shFmt(shByZone[k]); });
   return res.status(200).json(shOut);
@@ -3763,7 +3769,7 @@ if (action === 'scheda') {
       scSer.pressione.push(scPick(r, 'p_obs', 'p_om')); scSer.temperatura.push(scPick(r, 't_real', 't_om'));
     });
     var scGroups = Object.keys(WB_GROUPS).filter(function(k) { return WB_GROUPS[k].zones.indexOf(scZone) >= 0; }).map(function(k) { return { gruppo: k, nome: WB_GROUPS[k].name, zone: WB_GROUPS[k].zones.map(function(zk) { return { zona: zk, nome: ZONES[zk] ? ZONES[zk].name : zk }; }) }; });
-    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.77', scheda: scOut, serie: scSer, gruppi: scGroups });
+    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.78', scheda: scOut, serie: scSer, gruppi: scGroups });
   } catch (eSc) { return res.status(500).json({ ok: false, error: String(eSc.message || eSc) }); }
 }
 if (action === 'wind_bot') {
@@ -3801,7 +3807,7 @@ if (action === 'manual_now') {
     await kvSet('manual_now_cache', { ts: mnRes.ts, v: mnRes }, 300, kvUrl, kvToken);
     return res.status(200).json(mnRes);
   } catch (e) {
-    return res.status(500).json({ ok: false, error: e.message });
+    return res.status(500).json({ ok: false, error: errOut(e, req) });
   }
 }
 if (action === 'livorno_now') {
@@ -3827,7 +3833,7 @@ if (action === 'livorno_now') {
     var lnRes = lnDecide(lnLm, lnWf, lnAr, lnNow); if (lnArNote) lnRes.arome_nota = lnArNote;
     return res.status(200).json(lnRes);
   } catch (e) {
-    return res.status(500).json({ ok: false, error: e.message });
+    return res.status(500).json({ ok: false, error: errOut(e, req) });
   }
 }
 if (action === 'triple_wind') {
@@ -3887,7 +3893,7 @@ var activeZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled
 var romeParts2 = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
     var rp2 = {}; romeParts2.forEach(function(p) { rp2[p.type] = p.value; });
     var romeNow = rp2.year + '-' + rp2.month + '-' + rp2.day + 'T' + rp2.hour + ':' + rp2.minute;
-    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.77', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
+    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.78', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
 }
 
 // /api/engine?action=cron - called by cron-job.org every hour for all zones
@@ -3912,7 +3918,7 @@ if (action === 'lamma_test') {
       first_time: features.length > 0 ? features[0].properties.data_ora : null
     });
   } catch(e) {
-    return res.status(200).json({ ok: false, error: e.message });
+    return res.status(200).json({ ok: false, error: errOut(e, req) });
   }
 }
 
@@ -3983,7 +3989,7 @@ if (action === 'stations_snapshot') {
     }
     return res.status(200).json({ stations: ssResults, generated_at: new Date().toISOString() });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -4147,7 +4153,7 @@ if (action === 'station_refresh') {
       timestamp: srTs
     };
     return res.status(200).json({ ok: true, data: srResult });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 // /api/engine?action=scrape_cfr&k=<NAUTILUS_KEY>|secret=CRON_SECRET -- scraping CFR Toscana anemometria
@@ -4405,7 +4411,7 @@ if (action === 'scrape_cfr') {
     scfResults = scfResults.concat(scfNoData);
 
     return res.status(200).json({ ts: scfTs, parsed: Object.keys(scfParsed).length, results: scfResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 // action=scrape_cfr_termo_check -- DIAGNOSTICA TEMPORANEA (2026-07-04): verifica
@@ -4459,7 +4465,7 @@ if (action === 'scrape_cfr_termo_check') {
       raw_sample_if_pattern_unknown: rawSampleMatches,
       html_length: termoHtml.length
     });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'scrape_web') {
@@ -4620,7 +4626,7 @@ if (action === 'scrape_web') {
     }
     return res.status(200).json({ ts: swTs, results: swResults, stats: swStats });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -4781,7 +4787,7 @@ if (action === 'scrape_web2') {
     } catch(sw2MmErr) { sw2Mm = { error: sw2MmErr.message }; }
     return res.status(200).json({ ts: sw2Ts, results: sw2Results, manual_models: sw2Mm });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -4873,7 +4879,7 @@ if (action === 'windfinder_raw_check') {
       note: 'Confronta closest_to_now con quello mostrato APRENDO ' + wrcUrl + ' nel browser nello stesso momento (tocca il grafico sul punto piu recente). Se ancora diverso, guardare a occhio in all_records quale voce (per orario) corrisponde meglio.'
     });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -4912,7 +4918,7 @@ if (action === 'note_save') {
     await kvSet('note_index', nsIndex, 15552000, kvUrl, kvToken);
     return res.status(200).json({ ok: true, id: nsId, saved_at: nsSavedAt, size: nsText.length, read_url: '/api/engine?action=note_get&id=' + encodeURIComponent(nsId) });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -4929,7 +4935,7 @@ if (action === 'note_get') {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.status(200).send('[' + ngNote.saved_at + ' -- id: ' + ngNote.id + ']\n\n' + ngNote.text);
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -4941,7 +4947,7 @@ if (action === 'note_list') {
     nlIndex = Array.isArray(nlIndex) ? nlIndex : [];
     return res.status(200).json({ count: nlIndex.length, notes: nlIndex });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5023,7 +5029,7 @@ if (action === 'livornometeo_submit') {
     await kvSet(lsBaKey, lsBaList, 31536000, kvUrl, kvToken);
     return res.status(200).json({ ok: true, saved: lsSample });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5103,7 +5109,7 @@ if (action === 'manual_submit') {
     await kvSet(msBaKey, msBaList, 31536000, kvUrl, kvToken);
     return res.status(200).json({ ok: true, saved: msSample });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5133,7 +5139,7 @@ if (action === 'bias_archive_get') {
     }
     return res.status(200).json({ station: bgStation, total_in_archive: bgArr.length, returned: bgOut.length, samples: bgOut });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5165,7 +5171,7 @@ if (action === 'model_dir_report') {
     mdrOut.from = new Date(mdrFrom).toISOString();
     return res.status(200).json(mdrOut);
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5191,7 +5197,7 @@ if (msAct === 'manual_series_submit') {
     await kvSet(msrKey, msrM.arr, 31536000, kvUrl, kvToken);
     return res.status(200).json({ ok: true, station: msStationId2, received: msrPts.length, added: msrM.added, total: msrM.arr.length });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5214,7 +5220,7 @@ if (msAct === 'manual_series_get') {
     var msgLimit = Math.min(Math.max(parseInt(req.query.limit) || 1000, 1), 5000);
     return res.status(200).json({ station: msStationId2, legend: '[tempo_UTC, velocita_kn, direzione]', total_in_archive: msgArr.length, returned: Math.min(msgSel.length, msgLimit), samples: msgSel.slice(-msgLimit) });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5266,7 +5272,7 @@ if (action === 'manual_status') {
     }
     return res.status(200).json({ now: new Date(mstNow).toISOString(), legend: 'series.age_min = minuti dall ultimo punto della serie; readings.last.vs_om/vs_arome = lettura meno modello (kn); pt = punto usato per i modelli (assente nelle letture fatte prima della v2.14.35)', stations: mstOut });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5296,7 +5302,7 @@ if (action === 'field_test') {
     ftOut.legenda = 'rmse_vettore = errore quadratico medio del vettore vento (kn), comprende velocita e direzione; interpolazione = solo stazioni (peso gaussiano exp(-(d/L)^2)), le altre ore stesse; om_piu_correzione / arome_piu_correzione = modello + interpolazione dell errore delle stazioni vicine, restringimento lambda; somiglianza = distanza tra i campi, con OM-AROME come scala di riferimento; ore uniche per stazione, scartati dati congelati e osservazioni nel futuro';
     return res.status(200).json(ftOut);
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5308,7 +5314,7 @@ if (action === 'manual_models_tick') {
     var mtRes = await manualModelsTick(kvUrl, kvToken, { force: req.query.force === '1', source: 'manuale' });
     return res.status(200).json(mtRes);
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5332,7 +5338,7 @@ if (action === 'manual_models_get') {
       rows: mgSel.map(function(k){ var r = mgMap[k], o = r.om || [null, null, null], a = r.ar || [null, null, null]; return [k, o[0], o[1], o[2], a[0], a[1], a[2]]; })
     });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5381,7 +5387,7 @@ if (action === 'manual_models_backfill') {
     if (bfAdded > 0) { mmPrune(bfMap, bfNow, 400); await kvSet('manual_models:' + bfId, bfMap, 31536000, kvUrl, kvToken); }
     return res.status(200).json({ station: bfId, from: bfFrom, to: bfTo, dry: bfDry, overwrite: bfOver, tentativi: bfOut, ore_aggiunte_totali: bfAdded, ore_totali_salvate: Object.keys(bfMap).length });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5425,7 +5431,7 @@ if (action === 'manual_hourly') {
       legenda_rows: '[ora_UTC, n_punti, kn_medio, kn_min, kn_max, dir_media, om_kn, om_gradi, om_raffica, arome_kn, arome_gradi, arome_raffica, scarto_om_kn (osservato-OM), scarto_arome_kn, scarto_dir_om (gradi con segno, osservato-OM), scarto_dir_arome]. OM e AROME sono il valore a meta ora (media tra l ora e la successiva).'
     }, hT));
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5449,7 +5455,7 @@ if (action === 'forecast_monitor') {
       legenda: 'osservato = media delle serie di Livornometeo entro +-finestra minuti dall orario di arrivo (generated_at + N ore); finale = previsione mostrata (col fattore); scala_windfinder_senza_fattore = la stessa previsione prima del fattore (forecast_hN_wf, o forecast_hN meno il vecchio offset); bias = osservato - previsto (negativo = previsione troppo alta); tolleranza: errore entro 3 kn, 5 kn, o il 25 per cento dell osservato; nuovo = fattore per direzione (v2.14.37 in poi), vecchio = +4.2 fisso (dal 15/9, in gran parte riassorbito dal bias).'
     }, fmOut));
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -5521,7 +5527,7 @@ if (action === 'health') {
     // soft=1: risponde sempre 200 con lo stesso contenuto (per leggerlo con strumenti che scartano le risposte di errore); lo stato vero e' nel campo status
     return res.status((hOut.status === 'fail' && req.query.soft !== '1') ? 503 : 200).json(hOut);
   } catch(e) {
-    return res.status(500).json({ status: 'fail', error: e.message });
+    return res.status(500).json({ status: 'fail', error: errOut(e, req) });
   }
 }
 
@@ -5594,7 +5600,7 @@ if (action === 'lm_factor_report') {
     if (req.query.rows === '1') lfRep.coppie_elenco = lfPairs.slice(-400).map(function(p) { return { t: new Date(p.t).toISOString(), auto: lmfR(p.wf, 1), autod: Math.round(p.wfd), man: lmfR(p.lm, 1), mand: Math.round(p.lmd), n: p.n, om: p.om === null ? null : lmfR(p.om, 1), arome: p.ar === null ? null : lmfR(p.ar, 1), eta_cattura_min: p.age }; });
     return res.status(200).json(lfRep);
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 // /api/engine?action=archive_export&secret=<CRON_SECRET>&type=index|zone_hourly|manual_series -- ARCHIVIO fase B: esportazione per la copia settimanale su GitHub
@@ -5700,7 +5706,7 @@ if (action === 'mnw_web_test') {
       }
     }
     return res.status(200).json({ ok: true, results: mwtResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 // /api/engine?action=mnw_graphs_test&k=<NAUTILUS_KEY> - test pagine grafici storici MeteoNetwork
@@ -5723,7 +5729,7 @@ if (action === 'mnw_graphs_test') {
     var mgtApiUrls = mgtHtml.match(/['"][^'"]*\/api\/[^'"]{5,80}['"]/g) || [];
     mgtOut.api_urls = mgtApiUrls.slice(0, 5);
     return res.status(200).json(mgtOut);
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 // /api/engine?action=buoy_test&k=<NAUTILUS_KEY> - test endpoint boe pubblici
@@ -5775,7 +5781,7 @@ if (action === 'cfr_anemo_realtime') {
       coastal: carCoastData,
       all_stations: Object.values(carStations)
     });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'cfr_anemo_stations') {
@@ -5819,7 +5825,7 @@ if (action === 'cfr_anemo_stations') {
       coastal_count: casCoastal.length,
       coastal_stations: casCoastal
     });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'sir_test') {
@@ -5849,7 +5855,7 @@ if (action === 'sir_test') {
       } catch(e2) { sirResults.push({ name: sirEndpoints[si2].name, error: e2.message }); }
     }
     return res.status(200).json({ results: sirResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'buoy_cmems_index') {
@@ -5916,7 +5922,7 @@ if (action === 'buoy_cmems_index') {
       bbox: { lat_min: LAT_MIN, lat_max: LAT_MAX, lon_min: LON_MIN, lon_max: LON_MAX },
       platforms: found
     });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'buoy_test') {
@@ -5948,7 +5954,7 @@ if (action === 'buoy_test') {
       }
     }
     return res.status(200).json({ results: btResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'mnw_history_test') {
@@ -5975,7 +5981,7 @@ if (action === 'mnw_history_test') {
       }
     }
     return res.status(200).json({ results: mhtResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'mnw_test') {
@@ -6008,7 +6014,7 @@ if (action === 'mnw_test') {
       }
     }
     return res.status(200).json({ ok: true, results: mnwResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'cron_lamma') {
@@ -6018,7 +6024,7 @@ if (action === 'cron_lamma') {
   try {
     var lammaResults = await runLammaBiasCron(kvUrl, kvToken);
     return res.status(200).json({ ok: true, zones: Object.keys(lammaResults).length, results: lammaResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'lamma_bias_get') {
@@ -6028,7 +6034,7 @@ if (action === 'lamma_bias_get') {
     var biasRaw = await kvGet('lamma_bias:' + zona2, kvUrl, kvToken);
     if (!biasRaw) return res.status(200).json({ found: false });
     return res.status(200).json({ found: true, bias: JSON.parse(biasRaw) });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'cron_lamma') {
@@ -6039,7 +6045,7 @@ if (action === 'cron_lamma') {
     var summary = {};
     Object.keys(result).forEach(function(z) { summary[z] = { avg_kn: result[z].readings.reduce(function(a,b){return a+b;},0)/result[z].readings.length, stations: result[z].stations.length }; });
     return res.status(200).json({ ok: true, action: 'cron_lamma', zones: Object.keys(result).length, summary: summary, ts: Date.now() });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'cron_snap') {
@@ -6176,7 +6182,7 @@ if (action === 'predict_debug') {
       }
     }
     return res.status(200).json({ zone: zoneKey, found: pdbFound.length, predictions: pdbFound });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'ifs_check') {
@@ -6262,7 +6268,7 @@ try {
 var stats = await getZoneStats(zoneKey, kvUrl, kvToken);
 return res.status(200).json(stats);
 } catch(e) {
-return res.status(500).json({ error: e.message });
+return res.status(500).json({ error: errOut(e, req) });
 }
 }
 
@@ -6307,7 +6313,7 @@ snapshot_count: snaps.length
 await Promise.all(exportPromises);
 return res.status(200).json(exportData);
 } catch(e) {
-return res.status(500).json({ error: e.message });
+return res.status(500).json({ error: errOut(e, req) });
 }
 }
 
@@ -6352,7 +6358,7 @@ records: verRecords.slice(0, 50),
 total: verRecords.length
 });
 } catch(e) {
-return res.status(500).json({ error: e.message });
+return res.status(500).json({ error: errOut(e, req) });
 }
 }
 
@@ -6414,7 +6420,7 @@ snapshots: snapshots, rotation: rotation, bias: bias,
 data_source: usedBiasSamples ? 'cfr_station' : 'om_model'
 });
 } catch(e) {
-return res.status(500).json({ error: e.message });
+return res.status(500).json({ error: errOut(e, req) });
 }
 }
 
@@ -6495,7 +6501,7 @@ if (action === 'route_grid') {
 
     var gridResults = await Promise.all(omPromises);
     return res.status(200).json({ ok: true, total_nm: Math.round(totalNm), grid: gridResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'agent') {
@@ -6552,7 +6558,7 @@ if (action === 'agent') {
     if (!agentRes.ok) return res.status(500).json({ error: 'AI error ' + agentRes.status });
     var agentData = await agentRes.json();
     return res.status(200).json(agentData);
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'situazione') {
@@ -6848,7 +6854,7 @@ if (action === 'situazione') {
       text: sitText
     });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -7237,6 +7243,7 @@ if (action === 'predict') {
       if (mr) return Math.round((parseFloat(mr[1]) + parseFloat(mr[2])) / 2 * 10) / 10;
       return null;
     };
+    var predIsManual = req.query.manual === '1'; // v2.14.78: pulsante 'Aggiorna previsione' della pagina
     var predRecord = {
       generated_at: now3.toISOString(),
       zone: zoneKey,
@@ -7244,7 +7251,7 @@ if (action === 'predict') {
       current_wind: (currentSnap && !curWindStale) ? currentSnap.wind_speed : null,
       current_wind_src: curWindStale ? 'vecchio' : curWindSrc,
       current_wind_age_h: curAgeH,
-      engine_v: '2.14.77',
+      engine_v: '2.14.78',
       current_wind_dir: currentSnap ? currentSnap.wind_dir : null,
       current_pressure: currentSnap ? currentSnap.pressure : null,
       current_wave: currentSnap ? currentSnap.wave_height : null,
@@ -7319,15 +7326,16 @@ if (action === 'predict') {
       if (!saveOk) console.error('predict: kvSet failed for key', predKey);
       // 2026-11-03: etichetta piccola dell'ultima previsione per zona, letta da action=health (una lettura per zona
       // invece di caricare lo storico intero). 3 giorni di vita: se la zona smette di produrre, sparisce da sola.
-      try { await kvSet('predict_last:' + zoneKey, { ts: predRecord.generated_at, slot: predRecord.slot, model_used: predRecord.model_used || null, ai_fallback: predRecord.ai_fallback === true }, 259200, kvUrl, kvToken); } catch (eL) { console.error('predict_last:', eL.message); }
+      if (!predIsManual) try { await kvSet('predict_last:' + zoneKey, { ts: predRecord.generated_at, slot: predRecord.slot, model_used: predRecord.model_used || null, ai_fallback: predRecord.ai_fallback === true }, 259200, kvUrl, kvToken); } catch (eL) { console.error('predict_last:', eL.message); }
       // Salva anche in lista unificata predict_history:zona
       var phList = await kvGetList('predict_history:' + zoneKey, kvUrl, kvToken) || [];
       phList = Array.isArray(phList) ? phList : [];
-      phList.unshift(Object.assign({}, predRecord, { source: 'predict' }));
+      phList.unshift(Object.assign({}, predRecord, { source: 'predict' }, predIsManual ? { manual: true } : {}));
       // fix 2026-07-11 (audit C5): cap per-source (30+30), non globale — prima
       // le situazioni da cron potevano espellere le previsioni verificate prima
       // che il backfill le usasse per il bias.
-      var phPred = phList.filter(function(x){ return x && x.source !== 'situazione'; }).slice(0, 30);
+      // v2.14.78: i record manuali hanno un tetto a parte (5), cosi' non spingono fuori le previsioni dei cron che servono al bias
+      var phPred = phList.filter(function(x){ return x && x.source !== 'situazione' && !x.manual; }).slice(0, 30).concat(phList.filter(function(x){ return x && x.manual; }).slice(0, 5));
       var phSit  = phList.filter(function(x){ return x && x.source === 'situazione'; }).slice(0, 30);
       phList = phPred.concat(phSit).sort(function(a,b){ return new Date(b.generated_at) - new Date(a.generated_at); });
       await kvSet('predict_history:' + zoneKey, phList, 2592000, kvUrl, kvToken);
@@ -7341,7 +7349,7 @@ if (action === 'predict') {
         var paKey = 'predict_archive:' + zoneKey;
         var paExisting = await kvGetList(paKey, kvUrl, kvToken);
         var paList = Array.isArray(paExisting) ? paExisting : [];
-        paList.unshift(Object.assign({}, predRecord, { source: 'predict' }));
+        if (!predIsManual) paList.unshift(Object.assign({}, predRecord, { source: 'predict' })); // v2.14.78: i manuali non vanno nell'archivio (non devono pesare sulle statistiche)
         if (paList.length > 1000) paList.length = 1000;
         await kvSet(paKey, paList, 31536000, kvUrl, kvToken);
       } catch(paErr) {}
@@ -7364,7 +7372,7 @@ if (action === 'predict') {
     return res.status(200).json(result);
 
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -7403,7 +7411,7 @@ if (action === 'situazione_verify') {
     var verRaw = await Promise.all(batchV);
     verResults = verRaw.filter(function(r){ return r !== null; });
     return res.status(200).json({ zone: zoneKey, count: verResults.length, verifications: verResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'situazione_get') {
@@ -7434,7 +7442,7 @@ if (action === 'situazione_get') {
     if (!sitFound) return res.status(200).json({ zone: zoneKey, found: false });
     return res.status(200).json({ zone: zoneKey, found: true, situazione: sitFound });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -7535,7 +7543,7 @@ if (action === 'reset_history_all') {
       });
       rhaResults.push({ zone: rhaZk, ok: true });
     } catch(e) {
-      rhaResults.push({ zone: rhaZk, ok: false, error: e.message });
+      rhaResults.push({ zone: rhaZk, ok: false, error: errOut(e, req) });
     }
   }
   return res.status(200).json({ ok: true, zones_cleared: rhaResults.length, results: rhaResults });
@@ -7584,7 +7592,7 @@ if (action === 'archive_backfill') {
       }
       abResults.push({ zone: abZk, added: abAdded, total_now: abArch.length });
     } catch(e) {
-      abResults.push({ zone: abZk, error: e.message });
+      abResults.push({ zone: abZk, error: errOut(e, req) });
     }
   }
   return res.status(200).json({ ok: true, zones_processed: abResults.length, results: abResults });
@@ -7700,7 +7708,7 @@ if (action === 'forecast_stats') {
     if (!currentBias && verified.length >= 3) {
       var inlineErrors = {h1:[],h3:[],h6:[],h9:[],h12:[]};
       // fix 2026-07-11 (audit B1): solo record source:'predict', come nel backfill
-      verified.filter(function(p){ return p && p.source !== 'situazione'; }).forEach(function(p) {
+      verified.filter(function(p){ return p && p.source !== 'situazione' && !p.manual; }).forEach(function(p) {
         var getA = function(k){ return p[k] != null ? p[k] : (p.prediction && p.prediction[k] != null ? p.prediction[k] : null); };
         var getF = function(k){ return fcStationScale(p, k); }; // v2.14.37: scala della stazione
         ['h1','h3','h6','h9','h12'].forEach(function(h) {
@@ -7726,7 +7734,7 @@ if (action === 'forecast_stats') {
       current_bias: currentBias,
       trend: trend
     });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'backfill_actuals') {
@@ -7851,7 +7859,7 @@ if (action === 'backfill_actuals') {
       // formati diversi) ma la correzione veniva applicata a un solo prodotto.
       // Ora predict_bias misura SOLO i record di action=predict: il circuito
       // corregge lo stesso prodotto che misura.
-      (bfList2 || []).filter(function(item){ return item && item.source !== 'situazione'; }).forEach(function(item) {
+      (bfList2 || []).filter(function(item){ return item && item.source !== 'situazione' && !item.manual; }).forEach(function(item) {
         var getAct = function(item, k){ return item[k] != null ? item[k] : (item.prediction && item.prediction[k] != null ? item.prediction[k] : null); };
         var getFc = function(item, k){ return fcStationScale(item, k); }; // v2.14.37: il bias si impara nella scala della stazione, non sul valore col fattore Livornometeo
         if (getAct(item,'actual_1h') !== null && getFc(item,'forecast_h1') !== null) bfErrors.h1.push(getAct(item,'actual_1h') - getFc(item,'forecast_h1'));
@@ -7970,7 +7978,7 @@ if (action === 'predict_history') {
       predictions: withActual
     });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8042,7 +8050,7 @@ if (action === 'predict_history') {
       await Promise.all(writePromises);
       return res.status(200).json({ ok: true, zone: zoneKey, days: days, written: written });
     } catch(e) {
-      return res.status(500).json({ error: e.message });
+      return res.status(500).json({ error: errOut(e, req) });
     }
   }
 
@@ -8085,7 +8093,7 @@ if (action === 'meteo') {
       marine: marineData
     });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8155,7 +8163,7 @@ if (action === 'grid') {
     }).filter(function(p){ return p !== null; });
     return res.status(200).json({ points: gridPoints, ts: new Date().toISOString() });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8289,7 +8297,7 @@ if (action === 'scrape_stations') {
     bsResults.forEach(function(r){ if (bsStats[r.id] !== undefined) bsStatsFilt[r.id] = bsStats[r.id]; });
     return res.status(200).json({ ts: bsTs, results: bsResults, stats: bsStatsFilt });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8308,7 +8316,7 @@ if (action === 'snap_debug') {
       sdResults.push({ key: sdKey, found: sdVal !== null, wind_speed: sdVal ? sdVal.wind_speed : null, obs_source: sdVal ? (sdVal.obs_source || 'om') : null });
     }
     return res.status(200).json({ zone: sdZone, slots: sdResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 // /api/engine?action=bias_history&station=livorno&limit=20
@@ -8321,7 +8329,7 @@ if (action === 'bias_history') {
     var bhSamples = Array.isArray(bhList) ? bhList.slice(0, bhLimit) : [];
     return res.status(200).json({ station: bhStation, samples: bhSamples });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8357,7 +8365,7 @@ if (action === 'archive_check') {
     }
     return res.status(200).json(acResult);
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8381,7 +8389,7 @@ if (action === 'history_check_get') {
     });
     return res.status(200).json({ results: hcgResults, generated_at: new Date().toISOString() });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8397,7 +8405,7 @@ if (action === 'bias_reset') {
     await kvSet('bias_stats:' + brStation, null, 1, kvUrl, kvToken);
     return res.status(200).json({ ok: true, station: brStation, message: 'Campioni azzerati' });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8407,7 +8415,7 @@ if (action === 'compute_bias') {
   try {
     var cbResults = await biasComputeStations(kvUrl, kvToken);
     return res.status(200).json({ ok: true, results: cbResults });
-  } catch(e) { return res.status(500).json({ error: e.message }); }
+  } catch(e) { return res.status(500).json({ error: errOut(e, req) }); }
 }
 
 if (action === 'bias_stats') {
@@ -8419,7 +8427,7 @@ if (action === 'bias_stats') {
       canale_piombino: btsPio  || null
     });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8464,7 +8472,7 @@ if (action === 'score_get') {
     }
     return res.status(200).json({ scores: sgResults, generated_at: new Date().toISOString() });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8631,7 +8639,7 @@ if (action === 'compute_scores') {
 
     return res.status(200).json({ ok: true, computed_at: csNow, stations: csResults });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8647,7 +8655,7 @@ if (action === 'grid_rules_get') {
     var grAll = await kvGet('grid_rules', kvUrl, kvToken);
     return res.status(200).json({ rules: grAll || {} });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8707,7 +8715,7 @@ if (action === 'grid_rules_init') {
     await kvSet('grid_rules', defaultRules, 31536000, kvUrl, kvToken);
     return res.status(200).json({ ok: true, rules_count: Object.keys(defaultRules).length, rules: defaultRules });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8819,7 +8827,7 @@ if (action === 'bias_matrix') {
     }
     return res.status(200).json({ stations: bmResults, generated_at: new Date().toISOString() });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8874,7 +8882,7 @@ if (action === 'obs_save') {
     await kvSet('obs_manual', oList, 31536000, kvUrl, kvToken);
     return res.status(200).json({ ok: true, saved: oSample });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8888,7 +8896,7 @@ if (action === 'obs_list') {
     if (olPin) oList2 = oList2.filter(function(o){ return o.pin === olPin; });
     return res.status(200).json({ observations: oList2.slice(0, olLimit), total: oList2.length });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8933,7 +8941,7 @@ if (action === 'mae_compare') {
     }
     return res.status(200).json({ stations: mcResults, generated_at: new Date().toISOString() });
   } catch(e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(500).json({ error: errOut(e, req) });
   }
 }
 
@@ -8964,7 +8972,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.77 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.78 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };
@@ -9095,4 +9103,4 @@ async function runLammaBiasCron(kvUrl, kvToken) {
 
 
 
-// Fine codice - NAUTILUS ENGINE v2.14.77
+// Fine codice - NAUTILUS ENGINE v2.14.78

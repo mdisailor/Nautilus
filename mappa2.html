@@ -1,4 +1,4 @@
-<!-- NAUTILUS MAPPA2 v1.28 - mdisailor - 2026-12-14 - v1.28 (14/12): popup stazioni manuali: 'Modelli: non ancora disponibili' (dato < 60 min: record orario dei modelli non ancora scritto) o 'Modelli: non disponibili' al posto di 'Modelli dell'ora del dato non salvati'; 'Mappa: lettura' -> 'Mappa: dato reale'; tolto 'diretto' dai 3 suffissi nome di Livorno. v1.27 (14/12): tolto il sottotitolo 'Ultimo dato della stazione' (ridondante col titolo 'Punto stazione (dato vero)'); 'LivornoPorto# diretto' -> 'LivornoPorto#'; '(dato +0.2)' -> '(scarto +0.2)' nel popup delle stazioni manuali (la 1.26 non e' mai esistita: un file consegnato col nome v126 conteneva ancora la 1.25). v1.25 (14/12): testi del popup delle stazioni manuali piu' brevi e tecnici ('Lettura ultimo dato', senza VECCHIO; 'Mappa: dato recente, modello AROME delle HH:MM'; 'Mappa: lettura'); tolto VECCHIA/VECCHIO anche dall'etichetta di Livorno. v1.24 (24/11): punti delle stazioni manuali: sottotitolo del popup solo 'Stazione manuale'; il numero segue il tasto Nodi; il punto di Capraia# non si nasconde piu' sotto il cerchio della zona (freccia spostata di lato con un filo). v1.23 (19/11): zona Livorno alle coordinate nuove 43.549682, 10.292348. v1.22 (19/11): nomi delle stazioni manuali con il # (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#), niente piu' riferimento al sito d'origine; punto LivornoPorto# alle coordinate nuove 43.549682, 10.292348. v1.21 (18/11): PUNTI DELLE STAZIONI MANUALI (Capraiameteo, Rosignanometeo, Golfo Aranci) con freccia, numero e popup che scrive l'ora del dato e i modelli di quell'ora (action=manual_now). v1.20 (13/11): IL VALORE DI LIVORNO LO DECIDE IL MOTORE (action=livorno_now): lettura vera di Livornometeo se recente, altrimenti la media tra la stima da Windfinder (con tetto) e AROME, altrimenti AROME, mai OM; fonte, eta' dall'orario di osservazione e componenti della media nel popup; AROME in azzurro; il vecchio calcolo resta come ripiego. Motivo: il 13/11 mappa2 e index mostravano 32 e 13 kn per lo stesso istante (campione di 2 ore prima e OM di ripiego scritto STIMA). Su base v1.19 | v1.19: CORREZIONE PROVVISORIA del fattore di Livorno: tetto sulla velocita' (lmFactorForDir(dir, kn): stima = min(kn x fattore_direzione, 3.3 + 1.08 x kn), mai piu' della vecchia). Motivo: il 13/11 la stima era 53 kn (x2.2 a 240 gradi, Windfinder 24 kn) contro i 25 di Livornometeo, il 12/11 30.7 contro 10.4. Su base v1.18 -->
+<!-- NAUTILUS MAPPA2 v1.29 - mdisailor - 2026-12-23 - v1.29 (23/12): popup delle osservazioni: nota e pin passano da lnEsc() (la nota entrava come HTML: XSS, punto 31 del controllo del 22/12); tolto '&k=mdi' da grid_rules_get e stations_snapshot (azioni pubbliche in lettura: la chiave non serviva e metteva 'mdi' nel codice). v1.28 (14/12): popup stazioni manuali: 'Modelli: non ancora disponibili' (dato < 60 min: record orario dei modelli non ancora scritto) o 'Modelli: non disponibili' al posto di 'Modelli dell'ora del dato non salvati'; 'Mappa: lettura' -> 'Mappa: dato reale'; tolto 'diretto' dai 3 suffissi nome di Livorno. v1.27 (14/12): tolto il sottotitolo 'Ultimo dato della stazione' (ridondante col titolo 'Punto stazione (dato vero)'); 'LivornoPorto# diretto' -> 'LivornoPorto#'; '(dato +0.2)' -> '(scarto +0.2)' nel popup delle stazioni manuali (la 1.26 non e' mai esistita: un file consegnato col nome v126 conteneva ancora la 1.25). v1.25 (14/12): testi del popup delle stazioni manuali piu' brevi e tecnici ('Lettura ultimo dato', senza VECCHIO; 'Mappa: dato recente, modello AROME delle HH:MM'; 'Mappa: lettura'); tolto VECCHIA/VECCHIO anche dall'etichetta di Livorno. v1.24 (24/11): punti delle stazioni manuali: sottotitolo del popup solo 'Stazione manuale'; il numero segue il tasto Nodi; il punto di Capraia# non si nasconde piu' sotto il cerchio della zona (freccia spostata di lato con un filo). v1.23 (19/11): zona Livorno alle coordinate nuove 43.549682, 10.292348. v1.22 (19/11): nomi delle stazioni manuali con il # (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#), niente piu' riferimento al sito d'origine; punto LivornoPorto# alle coordinate nuove 43.549682, 10.292348. v1.21 (18/11): PUNTI DELLE STAZIONI MANUALI (Capraiameteo, Rosignanometeo, Golfo Aranci) con freccia, numero e popup che scrive l'ora del dato e i modelli di quell'ora (action=manual_now). v1.20 (13/11): IL VALORE DI LIVORNO LO DECIDE IL MOTORE (action=livorno_now): lettura vera di Livornometeo se recente, altrimenti la media tra la stima da Windfinder (con tetto) e AROME, altrimenti AROME, mai OM; fonte, eta' dall'orario di osservazione e componenti della media nel popup; AROME in azzurro; il vecchio calcolo resta come ripiego. Motivo: il 13/11 mappa2 e index mostravano 32 e 13 kn per lo stesso istante (campione di 2 ore prima e OM di ripiego scritto STIMA). Su base v1.19 | v1.19: CORREZIONE PROVVISORIA del fattore di Livorno: tetto sulla velocita' (lmFactorForDir(dir, kn): stima = min(kn x fattore_direzione, 3.3 + 1.08 x kn), mai piu' della vecchia). Motivo: il 13/11 la stima era 53 kn (x2.2 a 240 gradi, Windfinder 24 kn) contro i 25 di Livornometeo, il 12/11 30.7 contro 10.4. Su base v1.18 -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#020e1c">
-<title>NAUTILUS Mappa2 Vento v1.28</title>
+<title>NAUTILUS Mappa2 Vento v1.29</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -241,7 +241,7 @@ body{display:flex;flex-direction:column;font-family:'DM Mono',monospace;color:va
 <nav id="nav">
   <div style="display:flex;align-items:baseline;gap:10px">
     <div id="nav-logo">NAUTI<span>LUS</span></div>
-    <span id="nav-ver">mappa2 v1.28</span>
+    <span id="nav-ver">mappa2 v1.29</span>
     <span id="nav-zoom" style="font-size:0.5rem;color:#00f0ff;margin-left:8px;letter-spacing:0.05em">z--</span>
     <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted);letter-spacing:0.06em">by mdisailor</span>
   </div>
@@ -304,11 +304,11 @@ body{display:flex;flex-direction:column;font-family:'DM Mono',monospace;color:va
   </div>
 </div>
 
-<div id="footer">NAUTILUS MAPPA2 v1.28 -- by mdisailor -- Open-Meteo + OpenSeaMap</div>
+<div id="footer">NAUTILUS MAPPA2 v1.29 -- by mdisailor -- Open-Meteo + OpenSeaMap</div>
 
 <script>
 'use strict';
-// NAUTILUS MAPPA2 v1.28
+// NAUTILUS MAPPA2 v1.29
 
 var ENGINE_URL = '/api/engine';
 
@@ -1577,7 +1577,7 @@ var state_gridRules = {};  // Regole per cella: { "43.25_10.65": { allowed_stati
 
 async function fetchGridRules(){
   try {
-    var r = await fetch(ENGINE_URL + '?action=grid_rules_get&k=mdi', {cache:'no-store'});
+    var r = await fetch(ENGINE_URL + '?action=grid_rules_get', {cache:'no-store'});
     var d = await r.json();
     state_gridRules = d.rules || {};
     console.log('grid_rules caricati:', Object.keys(state_gridRules).length, 'celle');
@@ -2178,11 +2178,11 @@ async function loadObsMarkers() {
       var omStr = obs.om ? obs.om.wind_kt + 'kt ' + obs.om.direction + '°' : '—';
       mk.bindPopup(
         '<div style="font-family:DM Mono,monospace;font-size:0.6rem;min-width:160px">' +
-        '<div style="font-weight:bold;color:#ff9500;margin-bottom:6px">📍 Osservazione #' + obs.pin + '</div>' +
+        '<div style="font-weight:bold;color:#ff9500;margin-bottom:6px">📍 Osservazione #' + lnEsc(obs.pin) + '</div>' +
         '<div style="margin-bottom:2px">' + ageStr + ' — ' + new Date(obs.ts).toLocaleString('it-IT',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}) + '</div>' +
         '<div style="margin-bottom:2px">Vento: <b>' + obs.wind_kt + ' kt</b> da <b>' + obs.direction + '°</b></div>' +
         '<div style="color:#888">OM: ' + omStr + '</div>' +
-        (obs.note ? '<div style="color:#aaa;margin-top:4px">' + obs.note + '</div>' : '') +
+        (obs.note ? '<div style="color:#aaa;margin-top:4px">' + lnEsc(obs.note) + '</div>' : '') +
         '</div>'
       );
       mk.addTo(map);
@@ -2448,7 +2448,7 @@ MNW_LIVE.forEach(function(st) {
     '<div style="color:#fff;font-size:0.62rem">Caricamento...</div>' +
     '</div>', { maxWidth: 260 });
   mk.on('popupopen', function() {
-    fetch(ENGINE_URL + '?action=stations_snapshot&k=mdi', {cache: 'no-store'})
+    fetch(ENGINE_URL + '?action=stations_snapshot', {cache: 'no-store'})
       .then(function(r){ return r.json(); })
       .then(async function(data) {
         var el = document.getElementById(popupId);
@@ -2717,7 +2717,7 @@ function refreshMnwStation(sid, popupId, name) {
           rld.textContent = 'Attendi 60s tra un aggiornamento e l\'altro';
         } else {
           // Fallback: mostra ultimo dato da Redis bias_samples
-          fetch(ENGINE_URL + '?action=stations_snapshot&k=mdi', {cache: 'no-store'})
+          fetch(ENGINE_URL + '?action=stations_snapshot', {cache: 'no-store'})
             .then(function(r2){ return r2.json(); })
             .then(async function(snap){
               if (snap && snap.stations && snap.stations[sid]) {
@@ -2796,7 +2796,7 @@ function refreshMnwStation(sid, popupId, name) {
     });
 }
 
-// Fine script - NAUTILUS MAPPA2 v1.28 (segue markup HTML pannello osservazioni, non altro codice)
+// Fine script - NAUTILUS MAPPA2 v1.29 (segue markup HTML pannello osservazioni, non altro codice)
 </script>
 <!-- Pannello inserimento osservazione manuale -->
 <div id="obs-panel">
@@ -2836,4 +2836,4 @@ function refreshMnwStation(sid, popupId, name) {
 </body>
 </html>
 
-<!-- Fine codice - NAUTILUS MAPPA2 v1.28 -->
+<!-- Fine codice - NAUTILUS MAPPA2 v1.29 -->

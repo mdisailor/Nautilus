@@ -1,4 +1,4 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.75 - by mdisailor engine - v2.14.75: PASSI 1-3 DEL CONTROLLO DEL 22/12 (punti 16-19, 21 del rapporto): predict legge Open-Meteo in UTC e con forecast_days=2 (da fine ottobre ogni orizzonte leggeva il modello un'ora dopo; +9 e +12 coincidevano nel pomeriggio); la rotazione del vento nel prompt usa le ultime 24 fotografie e non le piu' vecchie; il vento attuale ha un limite di 90 min (fonte e eta' nel record: current_wind_src, current_wind_age_h; engine_v in ogni previsione); le liste che si riscrivono (storico, archivio, campioni) non si riscrivono piu' dopo una lettura Redis fallita (kvGetList). v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.76 - by mdisailor engine - v2.14.76: PASSO 4 DEL CONTROLLO (accessi; punti 1, 3-11, 13-15 e 8-9 del bot): nuova chiave NAUTILUS_KEY (k= o Authorization: Bearer) e CRON_SECRET a tempo costante; 'mdi' ancora accettata nei vecchi punti (LEGACY, si spegne in v2.14.77); predict e situazione con AI: una per zona ogni 60 min senza chiave; export una ogni 10 min; predict_debug, verify e mnw_history_test solo con chiave; obs_save limitata e testo ripulito; zone POST non salva piu' i dati del client; station_refresh: il limite di 60 s ora scade; windfinder_raw_check senza url= libero; cron, cron_snap, backfill chiusi se CRON_SECRET manca; zone=constructor non passa piu'; bot: solo chat private, sconosciuti limitati. v2.14.75: PASSI 1-3 DEL CONTROLLO DEL 22/12 (punti 16-19, 21 del rapporto): predict legge Open-Meteo in UTC e con forecast_days=2 (da fine ottobre ogni orizzonte leggeva il modello un'ora dopo; +9 e +12 coincidevano nel pomeriggio); la rotazione del vento nel prompt usa le ultime 24 fotografie e non le piu' vecchie; il vento attuale ha un limite di 90 min (fonte e eta' nel record: current_wind_src, current_wind_age_h; engine_v in ogni previsione); le liste che si riscrivono (storico, archivio, campioni) non si riscrivono piu' dopo una lettura Redis fallita (kvGetList). v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
@@ -8,11 +8,50 @@ function requireSecret(req) {
   var cronSecret = process.env.CRON_SECRET || '';
   if (!cronSecret) return false; // se non configurato, blocca tutto
   var authHeader = req.headers['authorization'] || '';
-  if (authHeader === 'Bearer ' + cronSecret) return true;
+  if (safeEq(authHeader, 'Bearer ' + cronSecret)) return true;
   // Fallback query param solo per migrazione (da rimuovere in futuro)
   var qs = req.query.secret || '';
-  if (qs === cronSecret) return true;
+  if (qs && safeEq(qs, cronSecret)) return true;
   return false;
+}
+
+// v2.14.76: chiave di amministrazione NAUTILUS_KEY (variabile Vercel, lunga e casuale). Confronto a tempo costante.
+var __crypto = require('crypto');
+function safeEq(a, b) {
+  try {
+    var ha = __crypto.createHash('sha256').update(String(a)).digest(), hb = __crypto.createHash('sha256').update(String(b)).digest();
+    return __crypto.timingSafeEqual(ha, hb);
+  } catch (e) { return false; }
+}
+// Vecchi punti con k=: accettano ancora 'mdi' (LEGACY, serve ai cron e ai segnalibri finche' non sono aggiornati; si spegne in v2.14.77) e la chiave nuova.
+function kOk(k) {
+  k = String(k || ''); if (!k) return false;
+  if (k === 'mdi') return true; // LEGACY: troppo corta e scritta nel codice delle pagine, da togliere in v2.14.77
+  var nk = process.env.NAUTILUS_KEY || '';
+  return !!nk && safeEq(k, nk);
+}
+// Accesso di amministrazione SENZA 'mdi': chiave nuova (k= o Authorization: Bearer) oppure CRON_SECRET. Per le azioni nuove o ristrette in v2.14.76.
+function adminStrict(req) {
+  var nk = process.env.NAUTILUS_KEY || '', cs = process.env.CRON_SECRET || '';
+  var k = String((req.query && req.query.k) || ''), auth = String((req.headers && req.headers['authorization']) || '');
+  var sec = String((req.query && req.query.secret) || '');
+  if (nk && (safeEq(k, nk) || safeEq(auth, 'Bearer ' + nk))) return true;
+  if (cs && (safeEq(auth, 'Bearer ' + cs) || safeEq(sec, cs))) return true;
+  return false;
+}
+// Limite di chiamate con contatore Redis (INCR + EXPIRE). Se Redis non risponde NON blocca (i cron non devono fermarsi per questo).
+async function rateGate(name, max, windowSec, restUrl, restToken) {
+  var key = 'rl2:' + name;
+  var n = await kvCmd(['INCR', key], restUrl, restToken);
+  if (n === null) return { ok: true };
+  n = parseInt(n, 10) || 0;
+  if (n === 1) await kvCmd(['EXPIRE', key, String(windowSec)], restUrl, restToken);
+  if (n > max) {
+    var t = parseInt(await kvCmd(['TTL', key], restUrl, restToken), 10);
+    if (!(t > 0)) { await kvCmd(['EXPIRE', key, String(windowSec)], restUrl, restToken); t = windowSec; } // se la scadenza non era stata scritta, il blocco non diventa eterno
+    return { ok: false, retry: t };
+  }
+  return { ok: true };
 }
 
 
@@ -1838,7 +1877,9 @@ var windHistory = await getWindHistory(zoneKey, kvUrl, kvToken, 720);
 rotationAnalysis = analyzeWindRotation(windHistory);
 }
 // Always save snapshot - fire and forget, never blocks
-if (kvUrl && kvToken) {
+// v2.14.76 (punto 3 del controllo): se i dati meteo arrivano dal client (POST di action=zone) la risposta li usa ma NON si salvano: finivano nella
+// fotografia e nel record permanente zh:. Le fotografie vengono solo dai cron, che leggono Open-Meteo dal server.
+if (kvUrl && kvToken && !clientWeatherData) {
 // In cron mode await the save, otherwise fire and forget
 var isCron = req && req.query && req.query.history === '1';
 // Merge OWM observed data into snapshot
@@ -3610,13 +3651,14 @@ function wbHelp() {
 // gestisce un messaggio; chatId/nome vengono da Telegram. Ritorna sempre senza errori (il webhook risponde comunque 200)
 async function wbHandleUpdate(upd, restUrl, restToken) {
   var msg = upd && (upd.message || upd.edited_message); if (!msg || !msg.chat || typeof msg.text !== 'string') return;
+  if (msg.chat.type && msg.chat.type !== 'private') return; // v2.14.76: solo chat private (un invito usato in un gruppo abilitava tutto il gruppo)
   var chatId = String(msg.chat.id), text = msg.text.trim().toLowerCase().replace(/^\//, '').replace(/@\w+$/, '').replace(/\s+/g, ' ');
   var owner = String(process.env.ALERT_TELEGRAM_CHAT || '');
   var allow = await kvGet('windbot:allow', restUrl, restToken); allow = Array.isArray(allow) ? allow.map(String) : [];
   var isOwner = !!owner && chatId === owner, isAllowed = isOwner || allow.indexOf(chatId) >= 0;
   var who = ((msg.from && (msg.from.first_name || '')) + ' ' + ((msg.from && msg.from.username) ? '@' + msg.from.username : '')).trim();
   if (isOwner && /^ok \d+$/.test(text)) { var nid = text.split(' ')[1]; if (allow.indexOf(nid) < 0 && allow.length >= WB_MAX_PERSONE) { await wbSendMessage(chatId, 'Tetto di ' + WB_MAX_PERSONE + ' persone raggiunto: prima togline una con revoca.'); return; } if (allow.indexOf(nid) < 0) allow.push(nid); await kvSet('windbot:allow', allow, 86400 * 3650, restUrl, restToken); await wbSendMessage(chatId, 'Abilitato ' + nid); await wbSendMessage(nid, 'Sei abilitato.\n\n' + wbHelp()); return; }
-  if (isOwner && /^revoca \d+$/.test(text)) { var rid = text.split(' ')[1]; allow = allow.filter(function(x) { return x !== rid; }); await kvSet('windbot:allow', allow, 86400 * 3650, restUrl, restToken); await wbSendMessage(chatId, 'Revocato ' + rid); return; }
+  if (isOwner && /^revoca -?\d+$/.test(text)) { var rid = text.split(' ')[1]; allow = allow.filter(function(x) { return x !== rid; }); await kvSet('windbot:allow', allow, 86400 * 3650, restUrl, restToken); await wbSendMessage(chatId, 'Revocato ' + rid); return; }
   var inv = await kvGet('windbot:invites', restUrl, restToken); inv = Array.isArray(inv) ? inv.map(String) : [];
   if (isOwner && text === 'invito') {
     if (allow.length + inv.length >= WB_MAX_PERSONE) { await wbSendMessage(chatId, 'Tetto di ' + WB_MAX_PERSONE + ' persone raggiunto (abilitate ' + allow.length + ', inviti da usare ' + inv.length + '). Con revoca o annulla ne liberi uno.'); return; }
@@ -3627,6 +3669,13 @@ async function wbHandleUpdate(upd, restUrl, restToken) {
   }
   if (isOwner && text === 'inviti') { await wbSendMessage(chatId, inv.length ? 'Inviti non ancora usati: ' + inv.join(', ') : 'Nessun invito in attesa'); return; }
   if (isOwner && /^annulla [0-9a-f]+$/.test(text)) { var ac = text.split(' ')[1]; var had = inv.indexOf(ac) >= 0; inv = inv.filter(function(x) { return x !== ac; }); await kvSet('windbot:invites', inv, 86400 * 3650, restUrl, restToken); await wbSendMessage(chatId, had ? 'Invito annullato' : 'Invito non trovato'); return; }
+  var ukFirst = true;
+  if (!isAllowed) { // v2.14.76: sconosciuti, al massimo 20 messaggi al giorno per chat (oltre, silenzio) e un solo avviso a M
+    var ukKey = 'windbot:unk:' + chatId, ukN = parseInt(await kvCmd(['INCR', ukKey], restUrl, restToken), 10) || 0;
+    if (ukN === 1) await kvCmd(['EXPIRE', ukKey, '86400'], restUrl, restToken);
+    if (ukN > 20) return;
+    ukFirst = ukN <= 1;
+  }
   if (!isAllowed && /^start [0-9a-f]{10}$/.test(text)) { // la persona arriva da un link di invito
     var uc = text.split(' ')[1];
     if (inv.indexOf(uc) >= 0 && allow.length < WB_MAX_PERSONE) {
@@ -3639,7 +3688,7 @@ async function wbHandleUpdate(upd, restUrl, restToken) {
   }
   if (isOwner && text === 'abilitati') { await wbSendMessage(chatId, allow.length ? 'Abilitati: ' + allow.join(', ') : 'Nessun altro abilitato'); return; }
   if (!isAllowed) { // sconosciuto: una sola richiesta a M, nessuna risposta con dati
-    if (owner) await wbSendMessage(owner, 'Richiesta di accesso al bot vento da ' + wbEsc(who || 'sconosciuto') + '\nPer abilitare scrivi: <code>ok ' + chatId + '</code>');
+    if (owner && ukFirst) await wbSendMessage(owner, 'Richiesta di accesso al bot vento da ' + wbEsc(who || 'sconosciuto') + '\nPer abilitare scrivi: <code>ok ' + chatId + '</code>');
     await wbSendMessage(chatId, 'Richiesta inviata. Appena sei abilitato ti rispondo.');
     return;
   }
@@ -3668,6 +3717,7 @@ if (req.method === 'OPTIONS') return res.status(204).end();
 
 var action = req.query.action || 'zones';
 var zoneKey = req.query.zone || null;
+if (zoneKey && !Object.prototype.hasOwnProperty.call(ZONES, zoneKey)) zoneKey = null; // v2.14.76: 'constructor' e simili superavano il controllo ZONES[zoneKey]
 var sgKey = process.env.STORMGLASS_KEY || null;
 var kvUrl = process.env.UPSTASH_REDIS_REST_URL || null;
 var kvToken = process.env.UPSTASH_REDIS_REST_TOKEN || null;
@@ -3696,7 +3746,7 @@ if (action === 'shadow_report') {
     });
   });
   var shFmt = function(q) { return { n: q.n, mae_grezza: Math.round(q.e_raw / q.n * 100) / 100, mae_attuale: Math.round(q.e_att / q.n * 100) / 100, mae_nuova: Math.round(q.e_new / q.n * 100) / 100, bias_attuale: Math.round(q.b_att / q.n * 100) / 100, bias_nuova: Math.round(q.b_new / q.n * 100) / 100 }; };
-  var shOut = { ok: true, v: '2.14.75', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
+  var shOut = { ok: true, v: '2.14.76', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
   Object.keys(shAgg).forEach(function(k) { shOut.orizzonti[k] = shFmt(shAgg[k]); });
   if (req.query.zone !== '0') Object.keys(shByZone).forEach(function(k) { if (shByZone[k].n >= 3 && /\|h3$|\|h6$/.test(k)) shOut.zone[k] = shFmt(shByZone[k]); });
   return res.status(200).json(shOut);
@@ -3714,7 +3764,7 @@ if (action === 'scheda') {
       scSer.pressione.push(scPick(r, 'p_obs', 'p_om')); scSer.temperatura.push(scPick(r, 't_real', 't_om'));
     });
     var scGroups = Object.keys(WB_GROUPS).filter(function(k) { return WB_GROUPS[k].zones.indexOf(scZone) >= 0; }).map(function(k) { return { gruppo: k, nome: WB_GROUPS[k].name, zone: WB_GROUPS[k].zones.map(function(zk) { return { zona: zk, nome: ZONES[zk] ? ZONES[zk].name : zk }; }) }; });
-    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.75', scheda: scOut, serie: scSer, gruppi: scGroups });
+    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.76', scheda: scOut, serie: scSer, gruppi: scGroups });
   } catch (eSc) { return res.status(500).json({ ok: false, error: String(eSc.message || eSc) }); }
 }
 if (action === 'wind_bot') {
@@ -3838,7 +3888,7 @@ var activeZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled
 var romeParts2 = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
     var rp2 = {}; romeParts2.forEach(function(p) { rp2[p.type] = p.value; });
     var romeNow = rp2.year + '-' + rp2.month + '-' + rp2.day + 'T' + rp2.hour + ':' + rp2.minute;
-    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.75', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
+    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.76', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
 }
 
 // /api/engine?action=cron - called by cron-job.org every hour for all zones
@@ -4087,7 +4137,7 @@ if (action === 'station_refresh') {
     }
 
     // Salva rate limit (60s TTL)
-    if (kvUrl) await kvSet(srRlKey, JSON.stringify({ ttl: 60 }), kvUrl, kvToken, 60);
+    if (kvUrl) await kvSet(srRlKey, { ttl: 60 }, 60, kvUrl, kvToken); // v2.14.76: argomenti nell'ordine giusto (chiave, valore, scadenza, url, token): prima il limite di 60 s non scadeva e non era un limite
 
     srResult = {
       station: srStation,
@@ -4106,7 +4156,7 @@ if (action === 'scrape_cfr') {
   var scfKey = req.query.k || '';
   var scfSec = req.query.secret || '';
   var cronSecret = process.env.CRON_SECRET || null;
-  if (scfKey !== 'mdi' && (!cronSecret || scfSec !== cronSecret)) return res.status(401).json({ error: 'Unauthorized' });
+  if (!kOk(scfKey) && (!cronSecret || scfSec !== cronSecret)) return res.status(401).json({ error: 'Unauthorized' });
   try {
     // CFR stazioni di interesse con coordinate WGS84
     var CFR_STATIONS = [
@@ -4418,7 +4468,7 @@ if (action === 'scrape_web') {
     var swAdminKey = req.query.k || '';
     var swSec = req.query.secret || '';
     var swCronSecret = process.env.CRON_SECRET || null;
-    if (swAdminKey !== 'mdi' && (!swCronSecret || swSec !== swCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(swAdminKey) && (!swCronSecret || swSec !== swCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
     var swStations = [
       { id: 'viareggio',    name: 'Viareggio',      url: 'https://www.meteonetwork.eu/it/weather-station/tsc508-stazione-meteorologica-di-viareggio-lungomare', lat: 43.870, lon: 10.230 },
       { id: 'bocca_arno',   name: 'Bocca d Arno',   url: 'https://www.meteonetwork.eu/it/weather-station/tsc431-stazione-meteorologica-di-bocca-darno',          lat: 43.680, lon: 10.270 },
@@ -4589,7 +4639,7 @@ if (action === 'scrape_web2') {
     var sw2AdminKey = req.query.k || '';
     var sw2Sec = req.query.secret || '';
     var sw2CronSecret = process.env.CRON_SECRET || null;
-    if (sw2AdminKey !== 'mdi' && (!sw2CronSecret || sw2Sec !== sw2CronSecret)) return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(sw2AdminKey) && (!sw2CronSecret || sw2Sec !== sw2CronSecret)) return res.status(401).json({ error: 'Unauthorized' });
     var sw2Stations = [
       { id: 'barcaggio',          name: 'Barcaggio (Corsica)',        url: 'https://www.windfinder.com/report/barcaggio_corse', lat: 43.0058, lon: 9.4045, parser: 'windfinder' },
       { id: 'bonifacio_pertusato', name: 'Bonifacio - Cap Pertusato', url: 'https://www.windfinder.com/report/bonifacio',        lat: 41.3739, lon: 9.1783, parser: 'windfinder' },
@@ -4765,7 +4815,7 @@ if (action === 'windfinder_raw_check') {
       bonifacio_pertusato: 'https://www.windfinder.com/report/bonifacio'
     };
     var wrcStation = req.query.station || 'livorno_porto';
-    var wrcUrl = req.query.url || wrcStations[wrcStation];
+    var wrcUrl = Object.prototype.hasOwnProperty.call(wrcStations, wrcStation) ? wrcStations[wrcStation] : null; // v2.14.76: tolto url= libero (scaricava qualsiasi indirizzo dal server)
     if (!wrcUrl) return res.status(400).json({ error: 'stazione non riconosciuta', available: Object.keys(wrcStations) });
     var wrcHtml = await fetch(wrcUrl, {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept': 'text/html' },
@@ -4844,7 +4894,7 @@ if (action === 'note_save') {
     var nsK = req.query.k || '';
     var nsSecret = req.query.secret || '';
     var nsCronSecret = process.env.CRON_SECRET || '';
-    if (nsK !== 'mdi' && (!nsCronSecret || nsSecret !== nsCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(nsK) && (!nsCronSecret || nsSecret !== nsCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
     if (req.method !== 'POST') return res.status(405).json({ error: 'Serve POST con corpo JSON {id, text}' });
     var nsBody = req.body || {};
     var nsId = (nsBody.id || '').toString().trim().slice(0, 64).replace(/[^a-zA-Z0-9_-]/g, '-');
@@ -4911,7 +4961,7 @@ if (action === 'note_list') {
 if (action === 'livornometeo_submit') {
   try {
     var lsK = req.query.k || '';
-    if (lsK !== 'mdi') return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(lsK)) return res.status(401).json({ error: 'Unauthorized' });
     if (req.method !== 'POST') return res.status(405).json({ error: 'Serve POST con corpo JSON {speed, direction}' });
     var lsBody = req.body || {};
     var lsSpeed = parseFloat(lsBody.speed);
@@ -4987,7 +5037,7 @@ if (action === 'livornometeo_submit') {
 if (action === 'manual_submit') {
   try {
     var msK = req.query.k || '';
-    if (msK !== 'mdi') return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(msK)) return res.status(401).json({ error: 'Unauthorized' });
     if (req.method !== 'POST') return res.status(405).json({ error: 'Serve POST con corpo JSON {speed, direction}' });
     var msStationId = (req.query.station || '').toString();
     var msSt = MANUAL_STATIONS[msStationId];
@@ -5131,7 +5181,7 @@ if (action === 'livornometeo_series_submit') { msAct = 'manual_series_submit'; m
 if (action === 'livornometeo_series_get') { msAct = 'manual_series_get'; msStationId2 = 'livornometeo_porto'; }
 if (msAct === 'manual_series_submit') {
   try {
-    if ((req.query.k || '') !== 'mdi') return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(req.query.k || '')) return res.status(401).json({ error: 'Unauthorized' });
     if (req.method !== 'POST') return res.status(405).json({ error: 'Serve POST con corpo JSON {pts:[[iso,speed,dir],...]}' });
     if (!MANUAL_STATIONS[msStationId2]) return res.status(400).json({ error: 'Stazione manuale sconosciuta: ' + msStationId2, known: Object.keys(MANUAL_STATIONS) });
     var msrPts = (req.body && req.body.pts) || [];
@@ -5255,7 +5305,7 @@ if (action === 'field_test') {
 // manuali (di solito parte da solo dentro scrape_web2, una volta all'ora: qui si puo' forzare a mano).
 if (action === 'manual_models_tick') {
   try {
-    if ((req.query.k || '') !== 'mdi') return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(req.query.k || '')) return res.status(401).json({ error: 'Unauthorized' });
     var mtRes = await manualModelsTick(kvUrl, kvToken, { force: req.query.force === '1', source: 'manuale' });
     return res.status(200).json(mtRes);
   } catch(e) {
@@ -5295,7 +5345,7 @@ if (action === 'manual_models_get') {
 // scritta): l'esito diagnostico (stato HTTP, ore trovate, modello usato) dice cosa e' successo.
 if (action === 'manual_models_backfill') {
   try {
-    if ((req.query.k || '') !== 'mdi') return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(req.query.k || '')) return res.status(401).json({ error: 'Unauthorized' });
     var bfId = (req.query.station || '').toString(), bfSt = MANUAL_STATIONS[bfId];
     if (!bfSt) return res.status(400).json({ error: 'Stazione manuale sconosciuta: ' + bfId, known: Object.keys(MANUAL_STATIONS) });
     var bfFrom = (req.query.from || '').toString(), bfTo = (req.query.to || '').toString();
@@ -5903,10 +5953,11 @@ if (action === 'buoy_test') {
 }
 
 if (action === 'mnw_history_test') {
+  if (!adminStrict(req)) return res.status(401).json({ error: 'Unauthorized' }); // v2.14.76: usa il token MeteoNetwork
   try {
     var mhtToken = process.env.METEONETWORK_TOKEN || '';
     if (!mhtToken) return res.status(400).json({ error: 'token mancante' });
-    var mhtCode = req.query.code || 'tsc508';
+    var mhtCode = String(req.query.code || 'tsc508'); if (!/^[a-z0-9]+$/i.test(mhtCode)) return res.status(400).json({ error: 'codice non valido' }); // v2.14.76
     var mhtHeaders = { 'Authorization': 'Bearer ' + mhtToken, 'User-Agent': 'NAUTILUS/1.0' };
     var mhtEndpoints = [
       'https://api.meteonetwork.it/v3/data-history/' + mhtCode + '?hours=24',
@@ -5993,7 +6044,7 @@ if (action === 'cron_lamma') {
 if (action === 'cron_snap') {
 var csSecret = req.query.secret || '';
 var csExpected = process.env.CRON_SECRET || '';
-if (csExpected && csSecret !== csExpected) {
+if (!csExpected || !safeEq(csSecret, csExpected)) { // v2.14.76: senza CRON_SECRET configurato si chiude (prima restava aperta)
   return res.status(401).json({ error: 'Unauthorized' });
 }
 var csZones, csUnknown = [];
@@ -6072,7 +6123,7 @@ return res.status(200).json({ ok: true, ts: new Date().toISOString(), zones: csR
 if (action === 'cron') {
 var cronSecret = req.query.secret || '';
 var expectedSecret = process.env.CRON_SECRET || '';
-if (expectedSecret && cronSecret !== expectedSecret) {
+if (!expectedSecret || !safeEq(cronSecret, expectedSecret)) { // v2.14.76: senza CRON_SECRET configurato si chiude
 return res.status(401).json({ error: 'Unauthorized' });
 }
 // Support ?zones=livorno,viareggio for split cron jobs (avoids timeout)
@@ -6102,6 +6153,7 @@ return res.status(200).json({ ok: true, ts: new Date().toISOString(), zones: cro
 // /api/engine?action=diag - test KV connection
 // /api/engine?action=predict_debug&zone=livorno&k=mdi
 if (action === 'predict_debug') {
+  if (!adminStrict(req)) return res.status(401).json({ error: 'Unauthorized' }); // v2.14.76: ~190 comandi Redis a chiamata
   try {
     if (!zoneKey || !ZONES[zoneKey]) return res.status(404).json({ error: 'zona mancante' });
     var pdbNow = new Date();
@@ -6164,7 +6216,7 @@ if (action === 'ifs_check') {
 if (action === 'diag') {
 var diagResult = {
 kv_configured: !!(kvUrl && kvToken),
-kv_url_prefix: kvUrl ? kvUrl.slice(0, 30) : null,
+kv_url_prefix: (kvUrl && adminStrict(req)) ? kvUrl.slice(0, 30) : null, // v2.14.76: l'inizio dell'indirizzo Redis solo con chiave
 kv_write: false, kv_read: false,
 write_response: null, error: null
 };
@@ -6215,6 +6267,11 @@ return res.status(500).json({ error: e.message });
 
 // /api/engine?action=export - export all data for analysis
 if (action === 'export') {
+// v2.14.76: il pulsante Export della pagina index la chiama senza chiave, quindi non si chiude: al massimo una ogni 10 minuti (costa ~1900 comandi Redis).
+if (!adminStrict(req)) {
+  var exG = await rateGate('export', 1, 600, kvUrl, kvToken);
+  if (!exG.ok) return res.status(429).json({ error: 'rate_limited', detail: 'Export una volta ogni 10 minuti', retry_after_s: exG.retry });
+}
 try {
 var exportData = { zones: {}, generated: new Date().toISOString() };
 var exportPromises = Object.keys(ZONES).filter(function(k) {
@@ -6255,6 +6312,7 @@ return res.status(500).json({ error: e.message });
 
 // /api/engine?action=verify&zone=xxx - get forecast verification records
 if (action === 'verify') {
+if (!adminStrict(req)) return res.status(401).json({ error: 'Unauthorized' }); // v2.14.76: ~170 comandi Redis a chiamata
 if (!zoneKey || !ZONES[zoneKey]) {
 return res.status(404).json({ error: 'Zona non trovata' });
 }
@@ -6499,6 +6557,11 @@ if (action === 'agent') {
 if (action === 'situazione') {
   if (!zoneKey || !ZONES[zoneKey]) {
     return res.status(404).json({ error: 'Zona non trovata' });
+  }
+  // v2.14.76: con skip_ai=0 la situazione chiama l'AI. Senza chiave: una per zona ogni 60 minuti.
+  if (req.query.skip_ai === '0' && !adminStrict(req)) {
+    var sgG = await rateGate('situazione:' + zoneKey, 1, 3600, kvUrl, kvToken);
+    if (!sgG.ok) return res.status(429).json({ error: 'rate_limited', detail: 'Una situazione con AI per zona ogni 60 minuti', retry_after_s: sgG.retry });
   }
   try {
     var zObj = ZONES[zoneKey];
@@ -6791,6 +6854,12 @@ if (action === 'situazione') {
 if (action === 'predict') {
   if (!zoneKey || !ZONES[zoneKey]) {
     return res.status(404).json({ error: 'Zona non trovata' });
+  }
+  // v2.14.76 (punto 1 del controllo): predict e' aperta (la chiama anche il pulsante della pagina) ma paga l'AI e riscrive lo storico della zona.
+  // Senza chiave: una previsione per zona ogni 60 minuti. Con NAUTILUS_KEY o CRON_SECRET: nessun limite (i cron possono usare secret=).
+  if (!adminStrict(req)) {
+    var pgG = await rateGate('predict:' + zoneKey, 1, 3600, kvUrl, kvToken);
+    if (!pgG.ok) return res.status(429).json({ error: 'rate_limited', detail: 'Una previsione per zona ogni 60 minuti', retry_after_s: pgG.retry });
   }
   try {
     var anthropicKey = process.env.ANTHROPIC_KEY || null;
@@ -7174,7 +7243,7 @@ if (action === 'predict') {
       current_wind: (currentSnap && !curWindStale) ? currentSnap.wind_speed : null,
       current_wind_src: curWindStale ? 'vecchio' : curWindSrc,
       current_wind_age_h: curAgeH,
-      engine_v: '2.14.75',
+      engine_v: '2.14.76',
       current_wind_dir: currentSnap ? currentSnap.wind_dir : null,
       current_pressure: currentSnap ? currentSnap.pressure : null,
       current_wave: currentSnap ? currentSnap.wave_height : null,
@@ -7487,7 +7556,7 @@ if (action === 'archive_backfill') {
   // fix 2026-08-12: era requireSecret() (solo Authorization header, pensato
   // per i cron) -- questa action va lanciata a mano dal browser una tantum,
   // stesso controllo ibrido k=mdi/secret usato da bias_reset e grid_rules_init.
-  if (abK !== 'mdi' && (!abCronSecret || abSecret !== abCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
+  if (!kOk(abK) && (!abCronSecret || abSecret !== abCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
   var abZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled !== false; });
   var abResults = [];
   for (var abi = 0; abi < abZones.length; abi++) {
@@ -7908,7 +7977,7 @@ if (action === 'predict_history') {
   if (action === 'backfill') {
     var bSecret = req.query.secret || '';
     var expectedSecret = process.env.CRON_SECRET || '';
-    if (expectedSecret && bSecret !== expectedSecret) {
+    if (!expectedSecret || !safeEq(bSecret, expectedSecret)) { // v2.14.76: senza CRON_SECRET configurato si chiude
       return res.status(401).json({ error: 'Unauthorized' });
     }
     if (!zoneKey || !ZONES[zoneKey]) {
@@ -8097,7 +8166,7 @@ if (action === 'scrape_stations') {
     var bsSecret = req.query.secret || '';
     var bsAdminKey = req.query.k || '';
     var bsCronSecret = process.env.CRON_SECRET || '';
-    var bsAdminOk = bsAdminKey === 'mdi';
+    var bsAdminOk = kOk(bsAdminKey);
     if (!bsAdminOk && (!bsCronSecret || bsSecret !== bsCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
     var bsToken = process.env.METEONETWORK_TOKEN || '';
     var bsStations = [
@@ -8321,7 +8390,7 @@ if (action === 'bias_reset') {
     var brSecret = req.query.secret || '';
     var cronSecret = process.env.CRON_SECRET || '';
     var brK = req.query.k || '';
-    if (brK !== 'mdi' && (!cronSecret || brSecret !== cronSecret)) return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(brK) && (!cronSecret || brSecret !== cronSecret)) return res.status(401).json({ error: 'Unauthorized' });
     var brStation = req.query.station || 'livorno';
     await kvSet('bias_samples:' + brStation, [], 31536000, kvUrl, kvToken);
     await kvSet('bias_stats:' + brStation, null, 1, kvUrl, kvToken);
@@ -8402,7 +8471,7 @@ if (action === 'compute_scores') {
   try {
     var csSecret = req.query.secret || req.query.k || '';
     var csCronSecret = process.env.CRON_SECRET || null;
-    if (csSecret !== 'mdi' && (!csCronSecret || csSecret !== csCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(csSecret) && (!csCronSecret || csSecret !== csCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
 
     var csStations = [
       'livorno','canale_piombino','viareggio','capraia_w','portoferraio','alberese','luri',
@@ -8586,7 +8655,7 @@ if (action === 'grid_rules_get') {
 if (action === 'grid_rules_init') {
   try {
     var grSecret = req.query.secret || req.query.k || '';
-    if (grSecret !== 'mdi') return res.status(401).json({ error: 'Unauthorized' });
+    if (!kOk(grSecret)) return res.status(401).json({ error: 'Unauthorized' });
 
     var defaultRules = {
       '43.25_10.65': {
@@ -8761,8 +8830,15 @@ if (action === 'obs_save') {
     var oLon  = parseFloat(req.query.lon  || '');
     var oSpd  = parseFloat(req.query.spd  || '');
     var oDir  = parseFloat(req.query.dir  || '');
-    var oNote = (req.query.note || '').slice(0, 120);
-    var oName = (req.query.name || '').slice(0, 60);
+    // v2.14.76 (punto 4): testo ripulito (niente < > & virgolette e caratteri di controllo) e al massimo 20 invii all'ora senza chiave (la lista tiene 200 voci:
+    // 200 invii falsi cancellavano le osservazioni vere).
+    var oClean = function(t, n) { return String(t || '').replace(/[<>&"'`\u0000-\u001f]/g, '').slice(0, n); };
+    var oNote = oClean(req.query.note, 120);
+    var oName = oClean(req.query.name, 60);
+    if (!adminStrict(req)) {
+      var obG = await rateGate('obs_save', 20, 3600, kvUrl, kvToken);
+      if (!obG.ok) return res.status(429).json({ error: 'rate_limited', retry_after_s: obG.retry });
+    }
     var oTs   = req.query.ts ? new Date(req.query.ts).toISOString() : new Date().toISOString();
     if (!oPin) return res.status(400).json({ error: 'Pin mancante' });
     if (isNaN(oLat) || isNaN(oLon)) return res.status(400).json({ error: 'Coordinate non valide' });
@@ -8887,7 +8963,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.75 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.76 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };
@@ -9018,4 +9094,4 @@ async function runLammaBiasCron(kvUrl, kvToken) {
 
 
 
-// Fine codice - NAUTILUS ENGINE v2.14.75
+// Fine codice - NAUTILUS ENGINE v2.14.76

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<!-- NAUTILUS v5.7.53 -- 2026-11-24 - v5.7.53 (24/11): Golfo Aranci# nel gruppo Corsica / Sardegna e Vada in Toscana (tasti e righe); v5.7.52 (19/11): nomi delle stazioni manuali: LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci# (il # dice 'dato passato da M'; niente piu' riferimento al sito d'origine); gli id interni non cambiano. v5.7.51 (13/11): CORREZIONE PROVVISORIA del fattore di Livorno: tetto sulla velocita' (lmFactorForDir(dir, kn): stima = min(kn x fattore_direzione, 3.3 + 1.08 x kn), mai piu' della vecchia) e raffica scalata come la velocita' nelle due bussole di Livorno. Motivo: il 13/11 la bussola dava 53 kn con raffica 30 (x2.2 a 240 gradi, Windfinder 24 kn) contro i 25 di Livornometeo. | v5.7.47 (27/10): dettaglio della bussola tripla per Livorno piu' chiaro: SORGENTE dice "Stima da Windfinder x1.9 (grezzo 4.1 kn)" e una riga a parte "ULT. LETTURA LM" riporta l'ultima lettura VERA di Livornometeo con valore, direzione, ora ed eta' (prima "AGGIORNATO" era l'orario del campione Windfinder accanto a "STIMA x1.9", senza altro). La bussola singola resta con la sola etichetta "STIMA x1.9" (poco spazio). Su base v5.7.46 -->
+<!-- NAUTILUS v5.7.54 -- 2026-12-23 - v5.7.54 (23/12): controllo di sicurezza del 22/12 (punti 32, 33, 34): il testo dell'AI (briefing, previsioni, situazione), la direzione delle stazioni, gli errori e le nuvole della fotocamera passano da escH() prima di entrare come HTML; tolto il tasto '14gg' (backfill delle fotografie) che chiedeva CRON_SECRET dentro la pagina: M non ricordava a cosa servisse e col cron_snap ogni 30 min e l'archivio orario non serve piu'; se servisse, l'azione resta: action=backfill&zone=..&days=14&secret=... v5.7.53 (24/11): v5.7.53 (24/11): Golfo Aranci# nel gruppo Corsica / Sardegna e Vada in Toscana (tasti e righe); v5.7.52 (19/11): nomi delle stazioni manuali: LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci# (il # dice 'dato passato da M'; niente piu' riferimento al sito d'origine); gli id interni non cambiano. v5.7.51 (13/11): CORREZIONE PROVVISORIA del fattore di Livorno: tetto sulla velocita' (lmFactorForDir(dir, kn): stima = min(kn x fattore_direzione, 3.3 + 1.08 x kn), mai piu' della vecchia) e raffica scalata come la velocita' nelle due bussole di Livorno. Motivo: il 13/11 la bussola dava 53 kn con raffica 30 (x2.2 a 240 gradi, Windfinder 24 kn) contro i 25 di Livornometeo. | v5.7.47 (27/10): dettaglio della bussola tripla per Livorno piu' chiaro: SORGENTE dice "Stima da Windfinder x1.9 (grezzo 4.1 kn)" e una riga a parte "ULT. LETTURA LM" riporta l'ultima lettura VERA di Livornometeo con valore, direzione, ora ed eta' (prima "AGGIORNATO" era l'orario del campione Windfinder accanto a "STIMA x1.9", senza altro). La bussola singola resta con la sola etichetta "STIMA x1.9" (poco spazio). Su base v5.7.46 -->
 
 <html lang="it">
 <head>
@@ -2016,7 +2016,7 @@ padding: 5px 12px; background: transparent; border: 1px solid var(--border); bor
 
 <div class="engine-header">
   <div class="engine-title">NAUTILUS <span>ENGINE</span></div>
-  <div class="engine-sub">Diagnostica sinottica  Previsione operativa  v5.7.53  by mdisailor</div>
+  <div class="engine-sub">Diagnostica sinottica  Previsione operativa  v5.7.54  by mdisailor</div>
 </div>
 
 <div style="margin:12px 20px 0;font-family:'DM Mono',monospace;font-size:0.55rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">Seleziona fino a 3 zone</div>
@@ -2024,7 +2024,7 @@ padding: 5px 12px; background: transparent; border: 1px solid var(--border); bor
 <div class="engine-controls" style="margin-top:10px">
   <button id="btn-engine-run" onclick="runEngine()"> AVVIA ANALISI</button>
   <button id="btn-export" onclick="exportData()" style="padding:10px 14px;background:rgba(240,180,41,0.1);border:1px solid rgba(240,180,41,0.3);border-radius:10px;color:var(--gold);font-family:DM Mono,monospace;font-size:0.6rem;cursor:pointer"> CSV</button>
-  <button id="btn-backfill" onclick="runBackfill()" style="display:none;padding:10px 14px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.25);border-radius:10px;color:var(--accent);font-family:DM Mono,monospace;font-size:0.6rem;cursor:pointer"> 14gg</button>
+  <!-- v5.7.54: tolto il tasto '14gg' (backfill) -->
   <span class="engine-updated" id="engine-updated">Non aggiornato</span>
 </div>
 
@@ -3004,7 +3004,7 @@ async function requestBriefing() {
     let rc='risk-low', rl=' RISCHIO BASSO';
     if (/RISCHIO:\s*ALTO/i.test(text)){rc='risk-high';rl=' RISCHIO ALTO';}
     else if (/RISCHIO:\s*MEDIO/i.test(text)){rc='risk-med';rl=' RISCHIO MEDIO';}
-    document.getElementById('briefing-text').innerHTML = `<div class="risk-badge ${rc}">${rl}</div><br>${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}`;
+    document.getElementById('briefing-text').innerHTML = `<div class="risk-badge ${rc}">${rl}</div><br>${escH(text).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}`;
   } catch(err) {
     document.getElementById('dot-ai').classList.add('err');
     document.getElementById('stat-ai').textContent = 'AI ERR';
@@ -3237,10 +3237,6 @@ window.addEventListener('load', () => {
   }
   state.lat = 43.680; state.lon = 10.270; state.locationName = '';
   document.getElementById('loc-text').textContent = 'Scegli una localita o premi GPS per la tua posizione';
-  if (state.isAdmin) {
-    var bb = document.getElementById('btn-backfill');
-    if (bb) bb.style.display = 'inline-block';
-  }
   fetchAll();
   showTripleMeteo();
   // Mostra versione engine
@@ -4564,10 +4560,10 @@ function displayBriefingHistory() {
   older.forEach(function(b) {
     html += '<details style="margin-bottom:6px">' +
       '<summary style="font-family:DM Mono,monospace;font-size:0.55rem;color:var(--muted);cursor:pointer;padding:6px 0">' +
-        b.date + ' ' + b.time + ' - ' + b.zones +
+        escH(b.date) + ' ' + escH(b.time) + ' - ' + escH(b.zones) +
       '</summary>' +
       '<div style="font-size:0.65rem;color:var(--text);line-height:1.6;padding:8px;background:var(--surface);border-radius:8px;margin-top:4px;white-space:pre-line">' +
-        b.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') +
+        escH(b.text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') +
       '</div>' +
       '</details>';
   });
@@ -4624,7 +4620,7 @@ function analyzeCloudPhoto(input) {
     .then(function(r) { return r.json(); })
     .then(function(data) {
       if (data.error) {
-        resultEl.innerHTML = '<div style="font-size:0.65rem;color:var(--danger)">' + data.error + '</div>';
+        resultEl.innerHTML = '<div style="font-size:0.65rem;color:var(--danger)">' + escH(data.error) + '</div>';
         return;
       }
       cameraAnalysisResult = data;
@@ -4668,8 +4664,8 @@ function renderCameraResult(data, el) {
       var name = wmoNames[c] || c;
       var desc = wmoDesc[c] || '';
       cloudsHtml += '<div style="margin-bottom:8px">' +
-        '<span class="camera-cloud-badge' + (isPrimary ? ' primary' : '') + '">' + c + '  ' + name + '</span>' +
-        (desc ? '<div style="font-size:0.58rem;color:var(--muted);margin-top:3px;margin-left:2px">' + desc + '</div>' : '') +
+        '<span class="camera-cloud-badge' + (isPrimary ? ' primary' : '') + '">' + escH(c) + '  ' + escH(name) + '</span>' +
+        (desc ? '<div style="font-size:0.58rem;color:var(--muted);margin-top:3px;margin-left:2px">' + escH(desc) + '</div>' : '') +
         '</div>';
     });
   } else {
@@ -5160,41 +5156,12 @@ async function exportData() {
 }
 
 
-// -- BACKFILL 30 GIORNI -------------------------------------------------------
+// v5.7.54: tolta runBackfill() e il tasto '14gg'. Motivo: chiedeva CRON_SECRET con prompt() dentro la pagina (se un testo malevolo entra nella pagina potrebbe leggerlo) e
+// non serve piu': le fotografie arrivano da cron_snap ogni 30 minuti e dall'archivio orario. Se servisse una volta: .../api/engine?action=backfill&zone=<zona>&days=14&secret=<CRON_SECRET>
 
-async function runBackfill() {
-  var zones = getSelectedZones();
-  if (zones.length === 0) {
-    alert('Seleziona almeno una zona prima di fare il backfill.');
-    return;
-  }
-  var btn = document.getElementById('btn-backfill');
-  btn.disabled = true;
-
-  var secret = prompt('CRON_SECRET:');
-  if (!secret) { btn.disabled = false; return; }
-
-  var results = [];
-  for (var i = 0; i < zones.length; i++) {
-    var zk = zones[i];
-    btn.textContent = ' ' + zk + ' (' + (i+1) + '/' + zones.length + ')';
-    try {
-      var res = await fetch(ENGINE_URL + '?action=backfill&zone=' + zk + '&days=14&secret=' + encodeURIComponent(secret), { cache: 'no-store' });
-      var data = await res.json();
-      if (data.ok) {
-        results.push(zk + ': ' + data.written + ' snapshot scritti');
-      } else {
-        results.push(zk + ': errore - ' + (data.error || 'sconosciuto'));
-      }
-    } catch(e) {
-      results.push(zk + ': errore - ' + e.message);
-    }
-  }
-
-  btn.textContent = ' Done';
-  btn.disabled = false;
-  alert('Backfill completato:' + String.fromCharCode(10) + results.join(String.fromCharCode(10)));
-  setTimeout(function() { btn.textContent = ' 14gg'; }, 3000);
+// -- escape per il testo che arriva dal motore o da servizi esterni e entra come HTML (v5.7.54) --
+function escH(t) {
+  return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // -- PREVISIONE LOCALE AI -------------------------------------------------------
@@ -5569,7 +5536,7 @@ function showSitPredict(zoneKey, idx) {
   var p = item.prediction || item; if(!p || !p.generated_at) { return; }
   var ts2 = new Date(p.generated_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   var src = p.source === 'situazione' ? ' · analisi completa' : ' · previsione AI';
-  var text = (p.prediction_text || '').replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--accent)">$1</strong>').replace(/\n/g,'<br>');
+  var text = escH(p.prediction_text || '').replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--accent)">$1</strong>').replace(/\n/g,'<br>');
   el.innerHTML = '<div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:8px;margin-top:6px">' +
     '<div style="font-family:DM Mono,monospace;font-size:0.44rem;color:var(--muted);margin-bottom:6px">' + ts2 + src + '</div>' +
     '<div style="font-size:0.68rem;color:var(--text);line-height:1.6">' + text + '</div></div>';
@@ -5599,10 +5566,10 @@ function renderSituazionePanel(zoneKey, data) {
     var m = t.match(re);
     return m ? m[1].trim() : '';
   }
-  var secSituazione = extractSection(text, 'SITUAZIONE ATTUALE');
-  var secEvoluzione = extractSection(text, 'EVOLUZIONE ATTESA');
-  var secConsiglio  = extractSection(text, 'CONSIGLIO NAVIGAZIONE');
-  var secMonitorare = extractSection(text, 'MONITORARE');
+  var secSituazione = escH(extractSection(text, 'SITUAZIONE ATTUALE'));
+  var secEvoluzione = escH(extractSection(text, 'EVOLUZIONE ATTESA'));
+  var secConsiglio  = escH(extractSection(text, 'CONSIGLIO NAVIGAZIONE'));
+  var secMonitorare = escH(extractSection(text, 'MONITORARE'));
 
   var ts = sit.generated_at ? new Date(sit.generated_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '--';
   var badge = allerta === 'rosso' ? '' : allerta === 'giallo' ? '' : '';
@@ -5792,7 +5759,7 @@ function showPredictMiniItem(idx) {
   if (!item || !item.prediction) return;
   var p = item.prediction || item; if(!p || !p.generated_at) { return; }
   var ts = new Date(p.generated_at).toLocaleString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  var text = (p.prediction_text || '').replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--accent)">$1</strong>');
+  var text = escH(p.prediction_text || '').replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--accent)">$1</strong>');
   el.innerHTML = '<div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;margin-top:4px">' +
     '<div style="font-family:DM Mono,monospace;font-size:0.44rem;color:var(--muted);margin-bottom:6px">' + ts + '</div>' +
     '<div class="predict-output" style="font-size:0.7rem">' + text + '</div></div>';
@@ -5813,7 +5780,7 @@ function renderPredictContent(data, el) {
 
   // Prediction text
   if (data.prediction) {
-    var formatted = data.prediction
+    var formatted = escH(data.prediction)
       .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--accent)">$1</strong>');
     html += '<div class="predict-output">' + formatted + '</div>';
   }
@@ -6232,7 +6199,7 @@ async function biasLoadHistory(selectedStation, sfx) {
         const dwA = s.delta_arome ? s.delta_arome.wind_kt : null;
         const colA = dwA === null ? 'var(--muted)' : Math.abs(dwA) > 5 ? '#e07070' : '#6dbf6d';
         const dt = new Date(s.ts).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-        const dirTxt = s.station.direction !== null ? (degToCard(s.station.direction) + ' ' + s.station.direction + '°') : (s.station.direction_txt || '--');
+        const dirTxt = s.station.direction !== null ? (degToCard(s.station.direction) + ' ' + s.station.direction + '°') : (escH(s.station.direction_txt) || '--');
         const quotaVal = s.station.quota != null ? s.station.quota : (STATION_QUOTAS[st.id] || null);
         const highAlt = quotaVal != null && quotaVal > 100;
         html += '<tr><td>' + dt + '</td>'
@@ -6251,7 +6218,7 @@ async function biasLoadHistory(selectedStation, sfx) {
       const dwA = s.delta_arome ? s.delta_arome.wind_kt : null;
       const colA = dwA === null ? 'var(--muted)' : Math.abs(dwA) > 5 ? '#e07070' : '#6dbf6d';
       const dt = new Date(s.ts).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-      const dirTxt = s.station.direction !== null ? (degToCard(s.station.direction) + ' ' + s.station.direction + '°') : (s.station.direction_txt || '--');
+      const dirTxt = s.station.direction !== null ? (degToCard(s.station.direction) + ' ' + s.station.direction + '°') : (escH(s.station.direction_txt) || '--');
       html += '<div onclick="biasLoadHistory(\'' + st.id + '\'' + (sfx ? ',\'' + sfx + '\'' : ',null') + ')" style="font-family:DM Mono,monospace;font-size:0.55rem;display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--border);cursor:pointer">'
         + '<span style="color:var(--muted);width:80px">' + st.name + (STATION_QUOTAS[st.id]&&STATION_QUOTAS[st.id]>100?'<span style="color:#e07070;font-size:0.45rem"> '+STATION_QUOTAS[st.id]+'m</span>':'') + '</span>'
         + '<span style="width:70px">' + (s.station.wind_kt ?? '--') + ' kn ' + dirTxt + '</span>'
@@ -6460,4 +6427,4 @@ async function loadTripleCompasses() {
 
 </body>
 </html>
-<!-- Fine codice - NAUTILUS v5.7.53 -->
+<!-- Fine codice - NAUTILUS v5.7.54 -->

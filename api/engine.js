@@ -1,9 +1,9 @@
-// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.76 - by mdisailor engine - v2.14.76: PASSO 4 DEL CONTROLLO (accessi; punti 1, 3-11, 13-15 e 8-9 del bot): nuova chiave NAUTILUS_KEY (k= o Authorization: Bearer) e CRON_SECRET a tempo costante; 'mdi' ancora accettata nei vecchi punti (LEGACY, si spegne in v2.14.77); predict e situazione con AI: una per zona ogni 60 min senza chiave; export una ogni 10 min; predict_debug, verify e mnw_history_test solo con chiave; obs_save limitata e testo ripulito; zone POST non salva piu' i dati del client; station_refresh: il limite di 60 s ora scade; windfinder_raw_check senza url= libero; cron, cron_snap, backfill chiusi se CRON_SECRET manca; zone=constructor non passa piu'; bot: solo chat private, sconosciuti limitati. v2.14.75: PASSI 1-3 DEL CONTROLLO DEL 22/12 (punti 16-19, 21 del rapporto): predict legge Open-Meteo in UTC e con forecast_days=2 (da fine ottobre ogni orizzonte leggeva il modello un'ora dopo; +9 e +12 coincidevano nel pomeriggio); la rotazione del vento nel prompt usa le ultime 24 fotografie e non le piu' vecchie; il vento attuale ha un limite di 90 min (fonte e eta' nel record: current_wind_src, current_wind_age_h; engine_v in ogni previsione); le liste che si riscrivono (storico, archivio, campioni) non si riscrivono piu' dopo una lettura Redis fallita (kvGetList). v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
+// NAUTILUS ENGINE - Vercel API - engine.js - v2.14.77 - by mdisailor engine - v2.14.77: 'mdi' SPENTA (kOk accetta solo NAUTILUS_KEY; le pagine non la usano piu': grid_rules_get e stations_snapshot sono pubbliche); cron_lamma senza segreto ora chiuso (punto 12). v2.14.76: PASSO 4 DEL CONTROLLO (accessi; punti 1, 3-11, 13-15 e 8-9 del bot): nuova chiave NAUTILUS_KEY (k= o Authorization: Bearer) e CRON_SECRET a tempo costante; 'mdi' ancora accettata nei vecchi punti (LEGACY, si spegne in v2.14.77); predict e situazione con AI: una per zona ogni 60 min senza chiave; export una ogni 10 min; predict_debug, verify e mnw_history_test solo con chiave; obs_save limitata e testo ripulito; zone POST non salva piu' i dati del client; station_refresh: il limite di 60 s ora scade; windfinder_raw_check senza url= libero; cron, cron_snap, backfill chiusi se CRON_SECRET manca; zone=constructor non passa piu'; bot: solo chat private, sconosciuti limitati. v2.14.75: PASSI 1-3 DEL CONTROLLO DEL 22/12 (punti 16-19, 21 del rapporto): predict legge Open-Meteo in UTC e con forecast_days=2 (da fine ottobre ogni orizzonte leggeva il modello un'ora dopo; +9 e +12 coincidevano nel pomeriggio); la rotazione del vento nel prompt usa le ultime 24 fotografie e non le piu' vecchie; il vento attuale ha un limite di 90 min (fonte e eta' nel record: current_wind_src, current_wind_age_h; engine_v in ogni previsione); le liste che si riscrivono (storico, archivio, campioni) non si riscrivono piu' dopo una lettura Redis fallita (kvGetList). v2.14.74: bot vento: inviti con codice (comandi invito, inviti, annulla), tetto di 3 persone abilitate. v2.14.73: PREVISIONE OMBRA (D73): forecast_hN_new = correzione statistica per zona salvata accanto alla previsione, mai mostrata; action=shadow_report per il confronto. v2.14.72: previsioni nel bot e nella scheda con l'ORA a cui valgono (alle 16:00 al posto di 'tra 3 ore'), azione scheda con +1/+9/+12 e le ore. v2.14.71: action=scheda (valori del bot in forma strutturata + 24 ore di serie, per scheda.html), link 'Scheda grafica' nel bot. v2.14.70: bot vento: minigrafico della pressione con scala minima di 4 hPa. v2.14.69: Windfinder spento per Livorno (LN_WF_ENABLED=false: stazione ferma da oltre 7 giorni, dati dal 6/11 non veri): valore di Livorno = LivornoPorto# fresca, altrimenti AROME, altrimenti ultima lettura vecchia; bot allineato. v2.14.68: bot vento: Livorno usa il valore unico (LivornoPorto# se recente, ora vera). v2.14.67: bot vento: ora vera della lettura del vento (campione della stazione) e 'Previsione delle HH:MM'. v2.14.66: bot vento: data e ora di ogni dato e della previsione, scorciatoie e/g/n/cap. v2.14.65: solo numeri di versione allineati (ping, intestazione, riga finale: la finale era rimasta a 2.14.61). v2.14.64: bot Telegram del vento (wind_bot, wind_bot_setup; zone A-D, Elba, Capraia, Giglio, nord; vento, temperatura, pressione con variazioni, previsione +3/+6 h). v2.14.63: zona Livorno alle coordinate nuove 43.549682, 10.292348 (come LivornoPorto#). v2.14.62: nomi e coordinate delle stazioni manuali (LivornoPorto#, Capraia#, Rosignano#, Golfo Aranci#: il # dice 'dato passato da M', niente piu' riferimento al sito d'origine); gli id interni non cambiano, per non spezzare le serie salvate. v2.14.61: manual_now (ultimo dato delle stazioni manuali con ora, modelli dell'ora del dato, valore da disegnare). v2.14.60: archive_export con i tipi bias_archive e predict_archive (fase C), index con stazioni_archivio. v2.14.59: record orari: fusione dell'osservato (CFR vince su openweathermap, qualunque sia l'ordine tra cron_snap e scrape_cfr). v2.14.58: triple_wind: vento 0 kn e direzione 0 gradi non diventano piu' null, aggiunti eta_min e modello:true. v2.14.57: livorno_now: la media tra stima con tetto e AROME SOLO da 8 kn in su (sotto, con vento debole, la sola stima da Windfinder). Motivo: lm_factor_report del 13/11 sera, stesse 177 coppie un giorno fuori: 2.04 kn contro 2.20 della media sempre e 2.48 del solo tetto (vento debole 1.89 contro 2.76, errore p90 4.28 contro 5.09, nessuna sovrastima oltre 8 kn). Include tutto il v2.14.56. Su base v2.14.56
 // v2.13.57 - scrape_cfr non sovrascrive piu vento/direzione se gia presenti, ogni fonte mantiene il proprio valore stabile
 // Motore diagnostico meteo-marino - 12 zone puntuali
 
 // AUTH CENTRALIZZATA - richiede CRON_SECRET via header Authorization: Bearer <secret>
-// Mai accettare k=mdi come fallback (troppo corto, finisce nei log)
+// Mai accettare k=<NAUTILUS_KEY> come fallback (troppo corto, finisce nei log)
 function requireSecret(req) {
   var cronSecret = process.env.CRON_SECRET || '';
   if (!cronSecret) return false; // se non configurato, blocca tutto
@@ -23,10 +23,9 @@ function safeEq(a, b) {
     return __crypto.timingSafeEqual(ha, hb);
   } catch (e) { return false; }
 }
-// Vecchi punti con k=: accettano ancora 'mdi' (LEGACY, serve ai cron e ai segnalibri finche' non sono aggiornati; si spegne in v2.14.77) e la chiave nuova.
+// Vecchi punti con k=: dalla v2.14.77 accettano SOLO NAUTILUS_KEY. La vecchia chiave corta 'mdi' e' spenta: era scritta nel codice pubblico delle pagine e apriva le azioni di scrittura.
 function kOk(k) {
   k = String(k || ''); if (!k) return false;
-  if (k === 'mdi') return true; // LEGACY: troppo corta e scritta nel codice delle pagine, da togliere in v2.14.77
   var nk = process.env.NAUTILUS_KEY || '';
   return !!nk && safeEq(k, nk);
 }
@@ -3746,7 +3745,7 @@ if (action === 'shadow_report') {
     });
   });
   var shFmt = function(q) { return { n: q.n, mae_grezza: Math.round(q.e_raw / q.n * 100) / 100, mae_attuale: Math.round(q.e_att / q.n * 100) / 100, mae_nuova: Math.round(q.e_new / q.n * 100) / 100, bias_attuale: Math.round(q.b_att / q.n * 100) / 100, bias_nuova: Math.round(q.b_new / q.n * 100) / 100 }; };
-  var shOut = { ok: true, v: '2.14.76', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
+  var shOut = { ok: true, v: '2.14.77', dal: shFirst, al: shLast, orizzonti: {}, zone: {} };
   Object.keys(shAgg).forEach(function(k) { shOut.orizzonti[k] = shFmt(shAgg[k]); });
   if (req.query.zone !== '0') Object.keys(shByZone).forEach(function(k) { if (shByZone[k].n >= 3 && /\|h3$|\|h6$/.test(k)) shOut.zone[k] = shFmt(shByZone[k]); });
   return res.status(200).json(shOut);
@@ -3764,7 +3763,7 @@ if (action === 'scheda') {
       scSer.pressione.push(scPick(r, 'p_obs', 'p_om')); scSer.temperatura.push(scPick(r, 't_real', 't_om'));
     });
     var scGroups = Object.keys(WB_GROUPS).filter(function(k) { return WB_GROUPS[k].zones.indexOf(scZone) >= 0; }).map(function(k) { return { gruppo: k, nome: WB_GROUPS[k].name, zone: WB_GROUPS[k].zones.map(function(zk) { return { zona: zk, nome: ZONES[zk] ? ZONES[zk].name : zk }; }) }; });
-    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.76', scheda: scOut, serie: scSer, gruppi: scGroups });
+    return res.status(200).json({ ok: true, ts: new Date(scNow).toISOString(), v: '2.14.77', scheda: scOut, serie: scSer, gruppi: scGroups });
   } catch (eSc) { return res.status(500).json({ ok: false, error: String(eSc.message || eSc) }); }
 }
 if (action === 'wind_bot') {
@@ -3888,7 +3887,7 @@ var activeZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled
 var romeParts2 = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date());
     var rp2 = {}; romeParts2.forEach(function(p) { rp2[p.type] = p.value; });
     var romeNow = rp2.year + '-' + rp2.month + '-' + rp2.day + 'T' + rp2.hour + ':' + rp2.minute;
-    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.76', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
+    return res.status(200).json({ ok: true, engine: 'nautilus-engine', v: '2.14.77', zones: activeZones, ts: Date.now(), rome_now: romeNow, utc_now: new Date().toISOString() });
 }
 
 // /api/engine?action=cron - called by cron-job.org every hour for all zones
@@ -3918,7 +3917,7 @@ if (action === 'lamma_test') {
 }
 
 
-// /api/engine?action=scrape_web&station=viareggio|bocca_arno&k=mdi
+// /api/engine?action=scrape_web&station=viareggio|bocca_arno&k=<NAUTILUS_KEY>
 // Scraping pagine pubbliche MeteoNetwork per stazioni senza licenza API
 // /api/engine?action=station_refresh&station=X -- pubblico, rate limit 60s per stazione
 // action=stations_snapshot -- legge ultimo campione bias_samples per ogni stazione (dati live più recenti)
@@ -4151,7 +4150,7 @@ if (action === 'station_refresh') {
   } catch(e) { return res.status(500).json({ error: e.message }); }
 }
 
-// /api/engine?action=scrape_cfr&k=mdi|secret=CRON_SECRET -- scraping CFR Toscana anemometria
+// /api/engine?action=scrape_cfr&k=<NAUTILUS_KEY>|secret=CRON_SECRET -- scraping CFR Toscana anemometria
 if (action === 'scrape_cfr') {
   var scfKey = req.query.k || '';
   var scfSec = req.query.secret || '';
@@ -4633,7 +4632,7 @@ function degToCardEngine(deg) {
   return dirs[idx];
 }
 
-// action=scrape_web2&k=mdi -- stazioni Windfinder/Meteosystem (dominio diverso da MeteoNetwork, separate per non saturare il budget tempo della funzione insieme alle 6 stazioni MNW)
+// action=scrape_web2&k=<NAUTILUS_KEY> -- stazioni Windfinder/Meteosystem (dominio diverso da MeteoNetwork, separate per non saturare il budget tempo della funzione insieme alle 6 stazioni MNW)
 if (action === 'scrape_web2') {
   try {
     var sw2AdminKey = req.query.k || '';
@@ -4878,7 +4877,7 @@ if (action === 'windfinder_raw_check') {
   }
 }
 
-// /api/engine?action=note_save -- POST, richiede k=mdi o secret. Salva un
+// /api/engine?action=note_save -- POST, richiede k=<NAUTILUS_KEY> o secret. Salva un
 // blocco di testo libero (report, dati grezzi, appunti) sotto un id a scelta,
 // leggibile poi con action=note_get&id=X. Aggiunta 2026-09-14: invece di
 // incollare ogni report in chat, M lo salva qui e da' l'URL di lettura a
@@ -4946,7 +4945,7 @@ if (action === 'note_list') {
   }
 }
 
-// /api/engine?action=livornometeo_submit -- POST, richiede k=mdi. Aggiunta
+// /api/engine?action=livornometeo_submit -- POST, richiede k=<NAUTILUS_KEY>. Aggiunta
 // 2026-10-09: salva una lettura MANUALE di Livornometeo (velocita+direzione),
 // estratta da M con un bookmarklet direttamente dal sito (mai scraping
 // automatico -- il bookmarklet legge solo cio' che il browser di M ha gia'
@@ -5028,7 +5027,7 @@ if (action === 'livornometeo_submit') {
   }
 }
 
-// /api/engine?action=manual_submit&station=<id> -- POST, richiede k=mdi. Versione
+// /api/engine?action=manual_submit&station=<id> -- POST, richiede k=<NAUTILUS_KEY>. Versione
 // generale di livornometeo_submit (che resta com'e', in produzione dal 9/10): salva una
 // lettura manuale (velocita + direzione) della stazione <id> di MANUAL_STATIONS, con OM e
 // AROME confrontati nello stesso punto, nello stesso formato di bias_samples. Una
@@ -5170,7 +5169,7 @@ if (action === 'model_dir_report') {
   }
 }
 
-// /api/engine?action=manual_series_submit&station=<id> -- POST, richiede k=mdi. Riceve la
+// /api/engine?action=manual_series_submit&station=<id> -- POST, richiede k=<NAUTILUS_KEY>. Riceve la
 // serie del grafico "Wind speed and direction - last 3 hours" della stazione <id> (corpo
 // {pts:[[iso,speed,dir],...]}, da 1 a 500 punti), la fonde con quella gia' archiviata
 // (chiave Redis manual_series:<id>, deduplica al minuto, tetto 30000 punti ~ 3 mesi).
@@ -5301,7 +5300,7 @@ if (action === 'field_test') {
   }
 }
 
-// /api/engine?action=manual_models_tick&k=mdi[&force=1] -- salva ORA i modelli sui punti delle quattro stazioni
+// /api/engine?action=manual_models_tick&k=<NAUTILUS_KEY>[&force=1] -- salva ORA i modelli sui punti delle quattro stazioni
 // manuali (di solito parte da solo dentro scrape_web2, una volta all'ora: qui si puo' forzare a mano).
 if (action === 'manual_models_tick') {
   try {
@@ -5337,7 +5336,7 @@ if (action === 'manual_models_get') {
   }
 }
 
-// /api/engine?action=manual_models_backfill&station=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD&k=mdi[&dry=1][&overwrite=1]
+// /api/engine?action=manual_models_backfill&station=<id>&from=YYYY-MM-DD&to=YYYY-MM-DD&k=<NAUTILUS_KEY>[&dry=1][&overwrite=1]
 // Recupera il PASSATO dall'archivio delle previsioni di Open-Meteo (historical-forecast-api) per una stazione
 // manuale, e lo unisce ai modelli salvati. Non sovrascrive le ore gia' presenti (quelle del salvataggio orario
 // valgono di piu') salvo overwrite=1. dry=1: prova la chiamata e mostra l'esito senza scrivere. Massimo 31 giorni.
@@ -5704,7 +5703,7 @@ if (action === 'mnw_web_test') {
   } catch(e) { return res.status(500).json({ error: e.message }); }
 }
 
-// /api/engine?action=mnw_graphs_test&k=mdi - test pagine grafici storici MeteoNetwork
+// /api/engine?action=mnw_graphs_test&k=<NAUTILUS_KEY> - test pagine grafici storici MeteoNetwork
 if (action === 'mnw_graphs_test') {
   try {
     var mgtUrl = 'https://www.meteonetwork.eu/it/weather-station/tsc508-stazione-meteorologica-di-viareggio-lungomare/graphs';
@@ -5727,11 +5726,11 @@ if (action === 'mnw_graphs_test') {
   } catch(e) { return res.status(500).json({ error: e.message }); }
 }
 
-// /api/engine?action=buoy_test&k=mdi - test endpoint boe pubblici
-// /api/engine?action=buoy_cmems_index&k=mdi - cerca boe CMEMS nel Tirreno nord
-// /api/engine?action=sir_test&k=mdi -- proba endpoint SIR/CFR Toscana anemometria
-// /api/engine?action=cfr_anemo_stations&k=mdi -- stazioni anemometriche CFR costiere
-// /api/engine?action=cfr_anemo_realtime&k=mdi -- dati realtime stazioni CFR anemometria
+// /api/engine?action=buoy_test&k=<NAUTILUS_KEY> - test endpoint boe pubblici
+// /api/engine?action=buoy_cmems_index&k=<NAUTILUS_KEY> - cerca boe CMEMS nel Tirreno nord
+// /api/engine?action=sir_test&k=<NAUTILUS_KEY> -- proba endpoint SIR/CFR Toscana anemometria
+// /api/engine?action=cfr_anemo_stations&k=<NAUTILUS_KEY> -- stazioni anemometriche CFR costiere
+// /api/engine?action=cfr_anemo_realtime&k=<NAUTILUS_KEY> -- dati realtime stazioni CFR anemometria
 if (action === 'cfr_anemo_realtime') {
   try {
     var carRes = await fetch('https://www.cfr.toscana.it/monitoraggio/stazioni.php?type=anemo', {
@@ -6014,6 +6013,8 @@ if (action === 'mnw_test') {
 
 if (action === 'cron_lamma') {
   // Cron 23:50 -- raccoglie dati LaMMA giornalieri e calcola bias
+  // v2.14.77 (punto 12 del controllo): era senza segreto e copriva il secondo blocco, che lo chiedeva. Nessun job di cron-job.org lo chiama (verificato il 23/12), ora vuole la chiave.
+  if (!adminStrict(req)) return res.status(401).json({ error: 'Unauthorized' });
   try {
     var lammaResults = await runLammaBiasCron(kvUrl, kvToken);
     return res.status(200).json({ ok: true, zones: Object.keys(lammaResults).length, results: lammaResults });
@@ -6151,7 +6152,7 @@ return res.status(200).json({ ok: true, ts: new Date().toISOString(), zones: cro
 }
 
 // /api/engine?action=diag - test KV connection
-// /api/engine?action=predict_debug&zone=livorno&k=mdi
+// /api/engine?action=predict_debug&zone=livorno&k=<NAUTILUS_KEY>
 if (action === 'predict_debug') {
   if (!adminStrict(req)) return res.status(401).json({ error: 'Unauthorized' }); // v2.14.76: ~190 comandi Redis a chiamata
   try {
@@ -7243,7 +7244,7 @@ if (action === 'predict') {
       current_wind: (currentSnap && !curWindStale) ? currentSnap.wind_speed : null,
       current_wind_src: curWindStale ? 'vecchio' : curWindSrc,
       current_wind_age_h: curAgeH,
-      engine_v: '2.14.76',
+      engine_v: '2.14.77',
       current_wind_dir: currentSnap ? currentSnap.wind_dir : null,
       current_pressure: currentSnap ? currentSnap.pressure : null,
       current_wave: currentSnap ? currentSnap.wave_height : null,
@@ -7555,7 +7556,7 @@ if (action === 'archive_backfill') {
   var abCronSecret = process.env.CRON_SECRET || '';
   // fix 2026-08-12: era requireSecret() (solo Authorization header, pensato
   // per i cron) -- questa action va lanciata a mano dal browser una tantum,
-  // stesso controllo ibrido k=mdi/secret usato da bias_reset e grid_rules_init.
+  // stesso controllo ibrido k=<NAUTILUS_KEY>/secret usato da bias_reset e grid_rules_init.
   if (!kOk(abK) && (!abCronSecret || abSecret !== abCronSecret)) return res.status(401).json({ error: 'Unauthorized' });
   var abZones = Object.keys(ZONES).filter(function(k){ return ZONES[k].enabled !== false; });
   var abResults = [];
@@ -8292,7 +8293,7 @@ if (action === 'scrape_stations') {
   }
 }
 
-// /api/engine?action=snap_debug&zone=bocca_arno&k=mdi -- verifica chiavi snap in Redis
+// /api/engine?action=snap_debug&zone=bocca_arno&k=<NAUTILUS_KEY> -- verifica chiavi snap in Redis
 if (action === 'snap_debug') {
   if (!requireSecret(req)) return res.status(401).json({ error: 'Unauthorized' });
   var sdZone = req.query.zone || 'bocca_arno';
@@ -8963,7 +8964,7 @@ return res.status(500).json({ error: err.message, zone: zoneKey });
 }
 
 return res.status(200).json({
-engine: 'nautilus-engine v2.14.76 - by mdisailor engine',
+engine: 'nautilus-engine v2.14.77 - by mdisailor engine',
 endpoints: ['/api/engine?action=ping', '/api/engine?action=zones', '/api/engine?action=zone&zone={key}']
 });
 };
@@ -9094,4 +9095,4 @@ async function runLammaBiasCron(kvUrl, kvToken) {
 
 
 
-// Fine codice - NAUTILUS ENGINE v2.14.76
+// Fine codice - NAUTILUS ENGINE v2.14.77
